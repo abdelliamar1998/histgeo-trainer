@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مدرب التاريخ والجغرافيا - 3 ثانوي</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;500;700;900&display=swap');
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#030508;
+  --bg2:#060a0f;
+  --surface:#0a1018;
+  --surface2:#0f1a25;
+  --border:#1a3040;
+  --g1:#00ff9f;
+  --g2:#00cc7a;
+  --v1:#b060ff;
+  --c1:#00e5ff;
+  --red:#ff3060;
+  --yellow:#ffd700;
+  --text:#c8e8f0;
+  --muted:#3a6070;
+  --tool:var(--g1);
+  --tool-rgb:0,255,159;
+  --glow:0 0 8px rgba(0,255,159,0.4),0 0 24px rgba(0,255,159,0.1);
+  --glow-v:0 0 8px rgba(176,96,255,0.4),0 0 24px rgba(176,96,255,0.1);
+  --font-ar:'Cairo',sans-serif;
+  --font-display:'Tajawal',sans-serif;
+}
+
+body{
+  font-family:var(--font-ar);
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  direction:rtl;
+  overflow-x:hidden;
+}
+
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:
+    linear-gradient(rgba(0,255,159,0.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,255,159,0.03) 1px,transparent 1px);
+  background-size:40px 40px;
+  pointer-events:none;z-index:0;
+}
+body::after{
+  content:'';position:fixed;inset:0;
+  background:radial-gradient(ellipse at 80% 50%,rgba(0,255,159,0.04) 0%,transparent 60%),
+             radial-gradient(ellipse at 20% 20%,rgba(176,96,255,0.05) 0%,transparent 50%);
+  pointer-events:none;z-index:0;
+}
+
+.app{display:flex;flex-direction:column;min-height:100vh;position:relative;z-index:1}
+
+/* TOPBAR */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;height:52px;
+  background:rgba(6,10,15,0.95);
+  border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:100;
+  backdrop-filter:blur(12px);
+}
+.topbar::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--g1),var(--v1),transparent);
+  opacity:0.4;
+}
+.logo{
+  font-family:var(--font-display);
+  font-size:14px;font-weight:900;
+  letter-spacing:0.05em;
+  color:var(--g1);
+  text-shadow:var(--glow);
+}
+.xp-wrap{display:flex;align-items:center;gap:8px;direction:ltr}
+.xp-level{
+  font-family:'Cairo',sans-serif;font-size:10px;
+  color:var(--v1);padding:2px 8px;
+  border:1px solid var(--v2,#7030cc);border-radius:2px;
+  white-space:nowrap;
+}
+.xp-track{width:70px;height:3px;background:var(--border);overflow:hidden}
+.xp-fill{height:100%;background:linear-gradient(90deg,var(--g1),var(--v1));transition:width 0.5s ease}
+.xp-val{font-size:11px;color:var(--g1);min-width:30px;text-align:left}
+
+/* SCREENS */
+.screen{display:none;flex:1;flex-direction:column}
+.screen.active{display:flex;animation:fadeUp 0.3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* TOOL SELECT */
+.tool-screen{align-items:center;justify-content:center;padding:32px 20px}
+.hero{text-align:center;margin-bottom:40px}
+.hero-eyebrow{
+  font-size:12px;color:var(--muted);
+  letter-spacing:0.1em;margin-bottom:12px;
+  font-family:var(--font-display);
+}
+.hero-eyebrow span{color:var(--g1)}
+.hero-title{
+  font-family:var(--font-display);
+  font-size:clamp(28px,7vw,52px);
+  font-weight:900;line-height:1.1;
+  color:var(--text);margin-bottom:6px;
+}
+.hero-title em{
+  font-style:normal;color:transparent;
+  -webkit-text-stroke:1.5px var(--g1);
+  filter:drop-shadow(0 0 8px rgba(0,255,159,0.5));
+}
+.hero-sub{font-size:13px;color:var(--muted);margin-top:8px}
+
+.tools-grid{
+  display:grid;grid-template-columns:repeat(2,1fr);
+  gap:12px;width:100%;max-width:560px;
+}
+@media(max-width:480px){.tools-grid{grid-template-columns:1fr}}
+
+.tool-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:6px;padding:24px 18px;
+  cursor:pointer;transition:all 0.2s;
+  text-align:center;position:relative;overflow:hidden;
+}
+.tool-card::before{
+  content:'';position:absolute;top:0;right:0;left:0;height:2px;
+  background:var(--tc,var(--g1));
+  transform:scaleX(0);transform-origin:right;
+  transition:transform 0.3s;
+}
+.tool-card:hover{border-color:var(--tc,var(--g1));transform:translateY(-3px)}
+.tool-card:hover::before{transform:scaleX(1)}
+.tool-icon{font-size:32px;margin-bottom:10px}
+.tool-name{
+  font-family:var(--font-display);font-size:16px;font-weight:900;
+  margin-bottom:6px;
+}
+.tool-desc{font-size:12px;color:var(--muted);line-height:1.6}
+.tool-badge{
+  display:inline-block;margin-top:10px;
+  font-size:10px;letter-spacing:0.08em;
+  padding:2px 10px;border-radius:2px;
+}
+
+/* MODE SELECT */
+.mode-screen{align-items:center;padding:28px 20px}
+.back-btn{
+  font-size:12px;color:var(--muted);
+  background:transparent;border:1px solid var(--border);
+  padding:5px 14px;border-radius:2px;cursor:pointer;
+  transition:all 0.15s;margin-bottom:24px;align-self:flex-end;
+  font-family:var(--font-ar);
+}
+.back-btn:hover{border-color:var(--tool);color:var(--tool)}
+.mode-header{text-align:center;margin-bottom:28px;width:100%;max-width:560px}
+.mode-header-label{font-size:11px;color:var(--muted);margin-bottom:6px}
+.mode-header-name{
+  font-family:var(--font-display);font-size:clamp(22px,5vw,34px);
+  font-weight:900;color:var(--tool);text-shadow:var(--glow);
+}
+
+.modes-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:560px}
+@media(max-width:460px){.modes-grid{grid-template-columns:1fr}}
+
+.mode-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:4px;padding:18px;cursor:pointer;
+  transition:all 0.15s;text-align:right;
+}
+.mode-card:hover{border-color:var(--tool)}
+.mode-card-featured{
+  grid-column:1/-1;
+  background:rgba(0,255,159,0.03);
+  border-color:rgba(0,255,159,0.2);
+}
+.mode-icon{font-size:22px;margin-bottom:8px}
+.mode-name{
+  font-family:var(--font-display);font-size:14px;font-weight:700;
+  margin-bottom:4px;color:var(--text);
+}
+.mode-desc{font-size:12px;color:var(--muted);line-height:1.5}
+.mode-tag{
+  display:inline-block;margin-top:8px;
+  font-size:10px;padding:2px 8px;border-radius:2px;
+  background:rgba(255,255,255,0.05);color:var(--muted);
+}
+.mode-tag-new{background:rgba(0,255,159,0.1);color:var(--g1);border:1px solid rgba(0,255,159,0.2)}
+
+/* GLOSSARY LEVEL BUTTONS */
+.glossary-btns{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px;justify-content:flex-end}
+.gl-btn{
+  padding:7px 14px;border-radius:2px;
+  font-family:var(--font-ar);font-size:12px;font-weight:700;
+  cursor:pointer;transition:all 0.15s;border:1px solid;
+  background:rgba(var(--lv-rgb,0,255,159),0.08);
+  color:var(--lv-color,var(--g1));
+  border-color:rgba(var(--lv-rgb,0,255,159),0.3);
+}
+.gl-btn:hover{background:rgba(var(--lv-rgb,0,255,159),0.18)}
+
+/* GAME SCREEN */
+.game-screen{padding:18px 20px;max-width:680px;margin:0 auto;width:100%}
+.game-header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.game-back-btn{
+  font-size:11px;color:var(--muted);
+  background:transparent;border:1px solid var(--border);
+  padding:5px 12px;border-radius:2px;cursor:pointer;
+  transition:all 0.15s;white-space:nowrap;flex-shrink:0;
+  font-family:var(--font-ar);
+}
+.game-back-btn:hover{border-color:var(--tool);color:var(--tool)}
+.game-title-row{flex:1;min-width:0;text-align:right}
+.game-mode-label{font-size:9px;color:var(--muted);letter-spacing:0.1em;margin-bottom:2px}
+.game-title{
+  font-family:var(--font-display);font-size:15px;font-weight:700;
+  color:var(--tool);text-shadow:var(--glow);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.score-chip{
+  font-size:12px;background:var(--surface);
+  border:1px solid var(--border);padding:5px 12px;
+  border-radius:2px;color:var(--tool);white-space:nowrap;
+  flex-shrink:0;font-family:'Cairo',sans-serif;
+}
+
+/* PROGRESS */
+.progress-row{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.progress-label{font-size:10px;color:var(--muted);white-space:nowrap;font-family:'Cairo',sans-serif}
+.progress-track{flex:1;height:2px;background:var(--border);overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--g1),var(--v1));transition:width 0.4s ease}
+
+/* CARD */
+.card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:4px;padding:22px;
+  position:relative;overflow:hidden;
+  animation:fadeUp 0.3s cubic-bezier(0.4,0,0.2,1);
+}
+.card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--tool),transparent);
+  opacity:0.4;
+}
+.card-q{
+  font-size:clamp(14px,3.5vw,17px);font-weight:600;
+  line-height:1.7;margin-bottom:16px;text-align:right;
+}
+
+/* CODE BLOCK */
+.code-block{
+  font-family:'Cairo',sans-serif;font-size:13px;
+  background:#010508;
+  border:1px solid var(--border);border-right:3px solid var(--tool);
+  padding:12px 14px;border-radius:2px;
+  margin-bottom:16px;color:var(--g1);
+  overflow-x:auto;white-space:pre;line-height:1.7;
+  text-align:right;direction:rtl;
+}
+
+/* OPTIONS */
+.opts{display:flex;flex-direction:column;gap:7px}
+.opt{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:11px 14px;border:1px solid var(--border);
+  border-radius:2px;cursor:pointer;background:var(--bg2);
+  color:var(--text);font-family:var(--font-ar);
+  font-size:14px;text-align:right;width:100%;
+  transition:all 0.12s;line-height:1.6;
+  flex-direction:row-reverse;
+}
+.opt:hover:not(:disabled){border-color:var(--tool);background:rgba(var(--tool-rgb),0.04)}
+.opt:disabled{cursor:default}
+.opt-k{
+  font-family:'Cairo',sans-serif;font-size:11px;
+  border:1px solid var(--border);border-radius:2px;
+  min-width:22px;height:22px;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;margin-top:2px;color:var(--muted);
+  transition:all 0.12s;
+}
+.opt.correct{border-color:var(--g1);background:rgba(0,255,159,0.05)}
+.opt.correct .opt-k{border-color:var(--g1);color:var(--g1)}
+.opt.wrong{border-color:var(--red);background:rgba(255,48,96,0.05)}
+.opt.wrong .opt-k{border-color:var(--red);color:var(--red)}
+.opt.dim-out{opacity:0.25}
+
+/* FEEDBACK */
+.fb{
+  margin-top:12px;padding:12px 14px;border-radius:2px;
+  font-size:13px;line-height:1.7;display:none;text-align:right;
+}
+.fb.show{display:block;animation:fadeUp 0.2s ease}
+.fb.ok{background:rgba(0,255,159,0.06);border:1px solid rgba(0,255,159,0.2);border-right:2px solid var(--g1);color:#8fffd4}
+.fb.ko{background:rgba(255,48,96,0.06);border:1px solid rgba(255,48,96,0.2);border-right:2px solid var(--red);color:#ffa8bc}
+
+/* NEXT BUTTON */
+.actions{display:flex;gap:8px;margin-top:14px}
+.btn-primary{
+  flex:1;padding:12px;
+  background:transparent;border:1px solid var(--tool);
+  color:var(--tool);
+  font-family:var(--font-display);font-size:12px;font-weight:700;
+  cursor:pointer;transition:all 0.15s;display:none;
+  border-radius:2px;text-shadow:var(--glow);
+}
+.btn-primary.show{display:block;animation:fadeUp 0.2s ease}
+.btn-primary:hover{background:rgba(var(--tool-rgb),0.08)}
+
+/* DRAG DROP - BUILD MODE */
+.scenario-slots{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.module-pool{
+  display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;
+  min-height:44px;padding:10px;
+  background:var(--bg);border:1px dashed var(--border);border-radius:2px;
+  justify-content:flex-end;
+}
+.module-chip{
+  font-family:var(--font-ar);font-size:12px;
+  background:var(--surface2);border:1px solid var(--border);
+  padding:7px 12px;border-radius:2px;
+  cursor:grab;transition:all 0.12s;user-select:none;
+  color:var(--text);
+}
+.module-chip:hover{border-color:var(--tool);color:var(--tool)}
+.slot{
+  background:var(--bg);border:1px dashed var(--border);
+  border-radius:2px;padding:8px 14px;min-height:38px;
+  display:flex;align-items:center;gap:10px;
+  transition:all 0.12s;flex-direction:row-reverse;
+}
+.slot.over{border-color:var(--tool);border-style:solid;background:rgba(var(--tool-rgb),0.04)}
+.slot.filled{border-style:solid;border-color:var(--c1);background:rgba(0,229,255,0.05)}
+.slot-num{font-family:'Cairo',sans-serif;font-size:10px;color:var(--muted);min-width:18px}
+.slot-content{font-family:var(--font-ar);font-size:12px;color:var(--c1);flex:1;text-align:right}
+.slot-remove{background:none;border:none;color:var(--muted);cursor:pointer;font-size:12px}
+.slot-remove:hover{color:var(--red)}
+.slot.correct-slot{border-color:var(--g1);border-style:solid;background:rgba(0,255,159,0.04)}
+.slot.correct-slot .slot-content{color:var(--g1)}
+.slot.wrong-slot{border-color:var(--red);border-style:solid;background:rgba(255,48,96,0.04)}
+.slot.wrong-slot .slot-content{color:var(--red)}
+
+/* CHRONO */
+.chrono-wrap{display:flex;align-items:center;gap:10px;margin-bottom:14px;direction:ltr}
+.chrono-track{flex:1;height:4px;background:var(--border);overflow:hidden}
+.chrono-fill{height:100%;background:linear-gradient(90deg,var(--g1),var(--c1));transition:width 0.1s linear}
+.chrono-num{font-family:'Cairo',sans-serif;font-size:16px;min-width:26px;text-align:left;color:var(--text)}
+.chrono-settings{display:flex;align-items:center;gap:8px;margin-bottom:12px;direction:rtl;font-size:11px;color:var(--muted)}
+.chrono-opt{
+  padding:3px 10px;border:1px solid var(--border);border-radius:2px;
+  cursor:pointer;background:transparent;color:var(--muted);
+  font-family:'Cairo',sans-serif;font-size:10px;transition:all 0.12s;
+}
+.chrono-opt.active{border-color:var(--tool);color:var(--tool)}
+
+/* INPUT */
+.input-area{display:flex;gap:7px}
+.text-input{
+  flex:1;font-family:var(--font-ar);font-size:14px;
+  background:#010508;border:1px solid var(--border);
+  border-radius:2px;color:var(--text);
+  padding:10px 14px;outline:none;
+  transition:border-color 0.15s;text-align:right;direction:rtl;
+}
+.text-input:focus{border-color:var(--tool)}
+.text-input.ok{border-color:var(--g1);color:var(--g1)}
+.text-input.ko{border-color:var(--red)}
+.btn-check{
+  padding:10px 16px;background:var(--surface);
+  border:1px solid var(--border);color:var(--text);
+  border-radius:2px;cursor:pointer;
+  font-family:var(--font-ar);font-size:12px;
+  transition:all 0.12s;white-space:nowrap;
+}
+.btn-check:hover{border-color:var(--tool);color:var(--tool)}
+
+/* GLOSSARY - FC */
+.fc-progress{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.fc-prog-label{font-family:'Cairo',sans-serif;font-size:10px;color:var(--muted);white-space:nowrap}
+.fc-prog-track{flex:1;height:2px;background:var(--border);overflow:hidden}
+.fc-prog-fill{height:100%;background:linear-gradient(90deg,var(--g1),var(--v1));transition:width 0.4s ease}
+.fc-round-badge{
+  font-size:10px;letter-spacing:0.08em;padding:3px 12px;
+  border-radius:2px;background:rgba(255,48,96,0.1);
+  color:var(--red);border:1px solid rgba(255,48,96,0.2);
+  margin-bottom:10px;display:inline-block;
+}
+
+/* RESULTS */
+.results-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:4px;padding:26px;text-align:center;
+  animation:fadeUp 0.3s ease;position:relative;overflow:hidden;
+}
+.results-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--tool),var(--v1),transparent);
+  opacity:0.5;
+}
+.res-label-top{font-size:10px;color:var(--muted);letter-spacing:0.1em;margin-bottom:8px}
+.res-score{
+  font-family:var(--font-display);
+  font-size:clamp(52px,13vw,80px);font-weight:900;
+  letter-spacing:-0.04em;color:var(--tool);
+  text-shadow:var(--glow);line-height:1;
+}
+.res-denom{font-size:0.4em;color:var(--muted)}
+.res-label{
+  font-family:var(--font-display);font-size:16px;font-weight:700;
+  margin:8px 0 6px;color:var(--text);
+}
+.res-msg{color:var(--muted);font-size:13px;line-height:1.7;max-width:400px;margin:0 auto 22px}
+.res-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
+.res-stat{background:var(--bg);border:1px solid var(--border);border-radius:2px;padding:12px 8px}
+.res-val{font-family:'Cairo',sans-serif;font-size:20px}
+.res-val.g{color:var(--g1)}.res-val.b{color:var(--red)}.res-val.y{color:var(--yellow)}
+.res-name{font-size:11px;color:var(--muted);margin-top:4px}
+.res-xp-bonus{
+  font-size:11px;color:var(--v1);padding:4px 12px;
+  border:1px solid rgba(176,96,255,0.3);
+  border-radius:2px;display:inline-block;margin-bottom:14px;
+}
+.res-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn-restart{
+  flex:1;min-width:100px;padding:11px;background:transparent;
+  color:var(--text);border:1px solid var(--border);
+  border-radius:2px;font-family:var(--font-display);
+  font-size:12px;font-weight:700;cursor:pointer;transition:all 0.15s;
+}
+.btn-restart:hover{border-color:var(--tool);color:var(--tool)}
+
+/* LEVEL UP TOAST */
+.levelup-toast{
+  position:fixed;top:64px;left:20px;z-index:999;
+  background:var(--surface);border:1px solid var(--v1);
+  border-radius:4px;padding:10px 18px;
+  font-family:var(--font-display);font-size:12px;font-weight:700;
+  color:var(--v1);text-shadow:var(--glow-v);
+  box-shadow:0 0 24px rgba(176,96,255,0.3);
+  animation:toastIn 0.4s cubic-bezier(0.4,0,0.2,1);
+  pointer-events:none;
+}
+@keyframes toastIn{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:translateX(0)}}
+
+/* CONFIRM */
+.confirm-overlay{
+  position:fixed;inset:0;z-index:500;
+  background:rgba(3,5,8,0.88);backdrop-filter:blur(4px);
+  display:flex;align-items:center;justify-content:center;
+  animation:fadeIn 0.2s ease;
+}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.confirm-box{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:4px;padding:26px;max-width:340px;
+  width:90%;text-align:center;
+  animation:fadeUp 0.25s ease;position:relative;
+}
+.confirm-box::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--red),transparent);opacity:0.5;
+}
+.confirm-title{
+  font-family:var(--font-display);font-size:14px;font-weight:700;
+  color:var(--red);margin-bottom:8px;
+}
+.confirm-msg{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:18px}
+.confirm-actions{display:flex;gap:8px}
+.confirm-stay{
+  flex:1;padding:10px;background:transparent;
+  border:1px solid var(--border);color:var(--text);
+  border-radius:2px;cursor:pointer;
+  font-family:var(--font-display);font-size:11px;font-weight:700;
+  transition:all 0.12s;
+}
+.confirm-stay:hover{border-color:var(--tool);color:var(--tool)}
+.confirm-leave{
+  flex:1;padding:10px;
+  background:rgba(255,48,96,0.08);
+  border:1px solid rgba(255,48,96,0.3);color:var(--red);
+  border-radius:2px;cursor:pointer;
+  font-family:var(--font-display);font-size:11px;font-weight:700;
+  transition:all 0.12s;
+}
+.confirm-leave:hover{background:rgba(255,48,96,0.16)}
+
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+@media(max-width:480px){
+  .game-screen{padding:12px}
+  .card{padding:16px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo">مدرّب التاريخ والجغرافيا ◈ 3 ثانوي</div>
+  <div class="xp-wrap">
+    <span class="xp-level" id="xpLevel">المستوى 1</span>
+    <div class="xp-track"><div class="xp-fill" id="xpFill" style="width:0%"></div></div>
+    <span class="xp-val" id="xpVal">0</span>
+  </div>
+</div>
+
+<!-- TOOL SELECT -->
+<div class="screen tool-screen active" id="toolScreen">
+  <div class="hero">
+    <div class="hero-eyebrow">[ <span>النظام جاهز</span> ] — اختر المادة</div>
+    <h1 class="hero-title">التاريخ<br>و<em>الجغرافيا</em></h1>
+    <p class="hero-sub">// 3 ثانوي — 5 أوضاع — 145+ مصطلح — 200+ سؤال</p>
+  </div>
+  <div class="tools-grid">
+    <div class="tool-card" style="--tc:#ffd700" onclick="selectTool('histoire')">
+      <div class="tool-icon">📜</div>
+      <div class="tool-name" style="color:#ffd700">التاريخ</div>
+      <div class="tool-desc">الحرب الباردة · الثورة الجزائرية · التحرر · القضية الفلسطينية</div>
+      <span class="tool-badge" style="background:rgba(255,215,0,0.1);color:#ffd700;border:1px solid rgba(255,215,0,0.2)">5 أوضاع · 71 مصطلح</span>
+    </div>
+    <div class="tool-card" style="--tc:#00e5ff" onclick="selectTool('geo')">
+      <div class="tool-icon">🌍</div>
+      <div class="tool-name" style="color:#00e5ff">الجغرافيا</div>
+      <div class="tool-desc">العولمة · التنمية · التكتلات الاقتصادية · التبادل الحر</div>
+      <span class="tool-badge" style="background:rgba(0,229,255,0.1);color:#00e5ff;border:1px solid rgba(0,229,255,0.2)">5 أوضاع · 74 مصطلح</span>
+    </div>
+  </div>
+</div>
+
+<!-- MODE SELECT -->
+<div class="screen mode-screen" id="modeScreen">
+  <button class="back-btn" onclick="confirmLeave(goToolSelect)">◄ تغيير المادة</button>
+  <div class="mode-header">
+    <div class="mode-header-label">// المادة المختارة</div>
+    <div class="mode-header-name" id="modeHeaderName">—</div>
+  </div>
+  <div class="modes-grid">
+    <div class="mode-card mode-card-featured">
+      <div style="display:flex;align-items:center;gap:12px;flex-direction:row-reverse">
+        <div class="mode-icon" style="margin:0;font-size:22px">◈</div>
+        <div>
+          <div class="mode-name">المصطلحات <span class="mode-tag mode-tag-new">مبتدئ</span></div>
+          <div class="mode-desc">تعلّم المصطلحات بطريقة الاختيار من متعدد. اختر المستوى المناسب لك.</div>
+        </div>
+      </div>
+      <div class="glossary-btns">
+        <button class="gl-btn" style="--lv-color:var(--g1);--lv-rgb:0,255,159" onclick="startGlossary('مبتدئ')">◈ مبتدئ</button>
+        <button class="gl-btn" style="--lv-color:var(--yellow);--lv-rgb:255,215,0" onclick="startGlossary('متوسط')">◈ متوسط</button>
+        <button class="gl-btn" style="--lv-color:var(--red);--lv-rgb:255,48,96" onclick="startGlossary('متقدم')">◈ متقدم</button>
+        <button class="gl-btn" style="--lv-color:var(--v1);--lv-rgb:176,96,255" onclick="startGlossary('الكل')">◈ الكل</button>
+      </div>
+    </div>
+    <div class="mode-card" onclick="startMode('repair')">
+      <div class="mode-icon">⚠</div>
+      <div class="mode-name">صحّح الخطأ</div>
+      <div class="mode-desc">ابحث عن الخطأ في المعلومة التاريخية.</div>
+      <span class="mode-tag">منطق</span>
+    </div>
+    <div class="mode-card" onclick="startMode('build')">
+      <div class="mode-icon">🔗</div>
+      <div class="mode-name">الأسباب والنتائج</div>
+      <div class="mode-desc">ربط الأحداث بأسبابها ونتائجها — المهارة الأساسية في البكالوريا.</div>
+      <span class="mode-tag">تحليل</span>
+    </div>
+    <div class="mode-card" onclick="startMode('output')">
+      <div class="mode-icon">▶</div>
+      <div class="mode-name">اختبار سريع</div>
+      <div class="mode-desc">أسئلة بزمن محدد — اختبر معلوماتك.</div>
+      <span class="mode-tag">زمن</span>
+    </div>
+    <div class="mode-card" onclick="startMode('debug')">
+      <div class="mode-icon">✕</div>
+      <div class="mode-name">أكمل الجملة</div>
+      <div class="mode-desc">أكمل التعريف أو الجملة الناقصة بالكلمة الصحيحة.</div>
+      <span class="mode-tag">دقة</span>
+    </div>
+  </div>
+</div>
+
+<!-- GAME -->
+<div class="screen game-screen" id="gameScreen">
+  <div class="game-header">
+    <button class="game-back-btn" onclick="confirmLeave(goModeSelect)">◄ الأوضاع</button>
+    <div class="game-title-row">
+      <div class="game-mode-label" id="gameModeLabel">—</div>
+      <div class="game-title" id="gameTitle">—</div>
+    </div>
+    <div class="score-chip" id="scoreChip">0 / 0</div>
+  </div>
+  <div id="gameContent"></div>
+</div>
+
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// SYSTÈME
+// ══════════════════════════════════════════
+const XP_LEVELS = [
+  {min:0,   label:'المستوى 1 — مبتدئ'},
+  {min:50,  label:'المستوى 2 — متعلم'},
+  {min:150, label:'المستوى 3 — متقدم'},
+  {min:300, label:'المستوى 4 — خبير'},
+  {min:500, label:'المستوى 5 — محترف'},
+  {min:750, label:'المستوى 6 — أستاذ'},
+  {min:1000,label:'المستوى 7 — عبقري'},
+];
+
+const TOOL_COLORS = {
+  histoire: {color:'#ffd700', rgb:'255,215,0'},
+  geo:      {color:'#00e5ff', rgb:'0,229,255'},
+};
+const TOOL_NAMES = {
+  histoire:'التاريخ',
+  geo:'الجغرافيا',
+};
+
+let totalXP = 0, currentTool = 'histoire', currentMode = null, sessionActive = false;
+let chronoTime = 30;
+
+function setToolTheme(tool){
+  const t = TOOL_COLORS[tool];
+  document.documentElement.style.setProperty('--tool', t.color);
+  document.documentElement.style.setProperty('--tool-rgb', t.rgb);
+  document.documentElement.style.setProperty('--glow', `0 0 8px rgba(${t.rgb},0.4),0 0 24px rgba(${t.rgb},0.1)`);
+}
+
+function addXP(n){
+  const prev = getCurrentLevel();
+  totalXP += n;
+  document.getElementById('xpVal').textContent = totalXP;
+  document.getElementById('xpFill').style.width = getXPPercent() + '%';
+  const now = getCurrentLevel();
+  document.getElementById('xpLevel').textContent = now.label;
+  if(now !== prev) showLevelUp(now.label);
+}
+function getCurrentLevel(){
+  let l = XP_LEVELS[0];
+  XP_LEVELS.forEach(x => { if(totalXP >= x.min) l = x; });
+  return l;
+}
+function getXPPercent(){
+  for(let i = 0; i < XP_LEVELS.length-1; i++){
+    if(totalXP >= XP_LEVELS[i].min && totalXP < XP_LEVELS[i+1].min)
+      return (totalXP - XP_LEVELS[i].min) / (XP_LEVELS[i+1].min - XP_LEVELS[i].min) * 100;
+  }
+  return 100;
+}
+function showLevelUp(label){
+  const el = document.createElement('div');
+  el.className = 'levelup-toast';
+  el.innerHTML = `▲ ترقية! ${label}`;
+  document.body.appendChild(el);
+  setTimeout(()=>{ el.style.transition='opacity 0.5s'; el.style.opacity='0'; setTimeout(()=>el.remove(),500); }, 2500);
+}
+function freshShuffle(arr){ return [...arr].sort(()=>Math.random()-0.5); }
+function updateScore(s,t){ document.getElementById('scoreChip').textContent = `${s} / ${t}`; }
+
+function confirmLeave(cb){
+  if(!sessionActive){ cb(); return; }
+  const overlay = document.createElement('div');
+  overlay.className = 'confirm-overlay';
+  overlay.innerHTML = `
+    <div class="confirm-box">
+      <div class="confirm-title">⚠ الجلسة جارية</div>
+      <div class="confirm-msg">ستفقد تقدمك في هذا الوضع. هل تريد المغادرة؟</div>
+      <div class="confirm-actions">
+        <button class="confirm-stay" onclick="document.body.querySelector('.confirm-overlay').remove()">البقاء</button>
+        <button class="confirm-leave" id="leaveBtn">المغادرة</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+  document.getElementById('leaveBtn').onclick = () => { overlay.remove(); sessionActive=false; cb(); };
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function selectTool(tool){
+  currentTool = tool;
+  setToolTheme(tool);
+  document.getElementById('modeHeaderName').textContent = TOOL_NAMES[tool];
+  showScreen('modeScreen');
+}
+function goToolSelect(){ sessionActive=false; showScreen('toolScreen'); }
+function goModeSelect(){ sessionActive=false; showScreen('modeScreen'); }
+function startMode(mode){
+  currentMode = mode;
+  sessionActive = true;
+  showScreen('gameScreen');
+  RUNNERS[mode](CONTENT[currentTool][mode]);
+}
+function startGlossary(level){
+  currentMode = 'glossary';
+  sessionActive = true;
+  window._glossaryLevel = level;
+  showScreen('gameScreen');
+  const all = CONTENT[currentTool].glossary;
+  const filtered = level === 'الكل' ? all : all.filter(c => c.lv === level);
+  if(!filtered.length){
+    document.getElementById('gameContent').innerHTML = `<div class="card"><div class="card-q" style="color:var(--red)">لا توجد مصطلحات لهذا المستوى.</div></div>`;
+    return;
+  }
+  RUNNERS.glossary(filtered);
+}
+
+// ══════════════════════════════════════════
+// CONTENT — HISTOIRE
+// ══════════════════════════════════════════
+const histoireContent = {
+  glossary: [
+    {lv:"مبتدئ", term:"الليبرالية", def:"مذهب اقتصادي واجتماعي يرتكز على مبدأ الحرية الفردية، ويستبعد أي تدخل للدولة في الشؤون الاقتصادية.", ex:"مثال: النظام الرأسمالي الغربي بزعامة الولايات المتحدة."},
+    {lv:"مبتدئ", term:"الاشتراكية", def:"نظام سياسي اقتصادي واجتماعي يعتمد على الملكية الجماعية لوسائل الإنتاج، تبناه الاتحاد السوفييتي سنة 1917 بعد الثورة البلشفية.", ex:"مثال: نظام الاتحاد السوفييتي والكتلة الشرقية."},
+    {lv:"مبتدئ", term:"الحرب الباردة", def:"صراع أيديولوجي وحضاري ومصلحي عرفه العالم بعد الحرب العالمية 2 حتى سنة 1990 بين المعسكرين، استُعملت فيه مختلف الوسائل باستثناء المواجهة العسكرية المباشرة.", ex:"مثال: أزمة كوبا 1962، سباق التسلح النووي."},
+    {lv:"مبتدئ", term:"الستار الحديدي", def:"مفهوم استعمله تشرشل للحديث عن أطماع الاتحاد السوفياتي التوسعية في أوروبا الشرقية، يصف الحواجز السياسية والأيديولوجية بين المعسكرين.", ex:"مثال: الجدار الفاصل بين برلين الشرقية والغربية."},
+    {lv:"مبتدئ", term:"الانفراج", def:"وصف لطبيعة العلاقات بين المعسكرين بعد تسوية أزمة كوبا، حيث خُففت حدة التوترات وعُرف بـ'ذوبان الجليد'.", ex:"مثال: الفترة الممتدة بين 1963 و1979."},
+    {lv:"مبتدئ", term:"التعايش السلمي", def:"مصطلح سياسي يقصد به إبعاد شبح الحرب الساخنة وحل الخلافات بالطرق السلمية مع القبول بازدواجية النظام الدولي.", ex:"مثال: سياسة خروتشوف في الفترة 1956-1977."},
+    {lv:"مبتدئ", term:"حرب التحرير", def:"مجموع الجهود العسكرية والسياسية التي شهدتها الجزائر بين 1954 و1962 بهدف تحقيق الاستقلال واسترجاع السيادة.", ex:"مثال: الأول من نوفمبر 1954 انطلاق الثورة التحريرية."},
+    {lv:"مبتدئ", term:"الثورة التحريرية", def:"فعل تحرري شامل ورد شعبي عنيف بهدف السيادة والاستقلال، يتمثل في مجموع العمليات العسكرية والسياسية لجيش التحرير وجبهة التحرير الوطني.", ex:"مثال: ثورة الجزائر 1954-1962."},
+    {lv:"مبتدئ", term:"حركة عدم الانحياز", def:"تنظيم سياسي تأسس بعد مؤتمر بلغراد 1961، يضم الدول حديثة الاستقلال التي اختارت الحياد الإيجابي وعدم الانتماء لأي معسكر.", ex:"مثال: الجزائر ومصر وهند والدول الأفريقية."},
+    {lv:"مبتدئ", term:"القطبية الثنائية", def:"نظام دولي ساد بعد الحرب العالمية 2 يعتمد على وجود قطبين متفوقين هما الولايات المتحدة الأمريكية والاتحاد السوفييتي.", ex:"مثال: النظام الدولي بين 1945 و1991."},
+    {lv:"مبتدئ", term:"الأحادية القطبية", def:"نظام دولي جديد ظهر بعد انهيار المعسكر الشيوعي، تقوده الولايات المتحدة الأمريكية كقوة وحيدة في العالم.", ex:"مثال: النظام الدولي بعد 1991."},
+    {lv:"مبتدئ", term:"المد التحرري", def:"رد الفعل النضالي الوطني للشعوب المستعمرة ضد قوى الاستعمار، امتد بين 1945 و1965 في قارتي أفريقيا وآسيا.", ex:"مثال: استقلال الجزائر، الهند، فيتنام."},
+    {lv:"مبتدئ", term:"تقرير المصير", def:"حق الشعب في اختيار مستقبله السياسي أو شكل النظام الذي يريد أن يخضع له عن طريق الاستفتاء الشعبي العام تحت رقابة دولية.", ex:"مثال: استفتاء الجزائر في 1 يوليو 1962."},
+    {lv:"مبتدئ", term:"الانتداب", def:"أسلوب استعماري جاءت به عصبة الأمم يقضي بوضع دولة تحت إشراف دولة أخرى كبرى بزعم عجزها عن تسيير شؤونها.", ex:"مثال: فلسطين تحت الانتداب البريطاني."},
+    {lv:"مبتدئ", term:"الحركة الصهيونية", def:"حركة سياسية عنصرية ظهرت سنة 1897 عملت على المطالبة بإقامة وطن قومي لليهود في فلسطين.", ex:"مثال: مؤتمر بازل 1897 بزعامة هرتزل."},
+    {lv:"مبتدئ", term:"وعد بلفور", def:"وثيقة حكومية بريطانية صادرة في 2 نوفمبر 1917 نصت على إقامة وطن قومي لليهود في فلسطين.", ex:"مثال: أساس المشروع الصهيوني في فلسطين."},
+    {lv:"مبتدئ", term:"الانتفاضة", def:"شكل من أشكال مقاومة الشعب الفلسطيني ورفض الاحتلال الإسرائيلي، الأولى عام 1987 والثانية عام 2000.", ex:"مثال: انتفاضة الحجارة 1987."},
+    {lv:"مبتدئ", term:"منظمة التحرير الفلسطينية", def:"تأسست في 28 مايو 1964 بالقاهرة، وهي الممثل الشرعي للشعب الفلسطيني بهدف استرجاع فلسطين.", ex:"مثال: تقودها حركة فتح بزعامة ياسر عرفات."},
+    {lv:"مبتدئ", term:"مشروع مارشال", def:"مساعدات اقتصادية قدمها وزير الخارجية الأمريكي مارشال في 1947 لإعادة بناء أوروبا الغربية واحتواء الحركات الشيوعية.", ex:"مثال: مليارات الدولارات لدول أوروبا الغربية."},
+    {lv:"مبتدئ", term:"مبدأ ترومان", def:"صدر في 12 مارس 1947 يقوم على تقديم مساعدات مالية للأنظمة الديمقراطية لمواجهة الحركات الشيوعية المدعومة من الاتحاد السوفييتي.", ex:"مثال: تقديم الدعم لليونان وتركيا."},
+    {lv:"متوسط", term:"الصراع الأيديولوجي", def:"صراع فكري حضاري بين الشيوعية والرأسمالية، حيث يسعى كل معسكر للقضاء على الآخر وفرض مذهبه.", ex:"مثال: الدعاية السوفييتية مقابل الدعاية الأمريكية."},
+    {lv:"متوسط", term:"توازن الرعب النووي", def:"توازن عسكري نووي دولي نشأ من امتلاك كل من الولايات المتحدة والاتحاد السوفييتي للسلاح النووي، مما حال دون المواجهة العسكرية المباشرة.", ex:"مثال: قاعدة الدمار المتبادل المضمون MAD."},
+    {lv:"متوسط", term:"سياسة الاحتواء", def:"سياسة أمريكية تقوم على إنشاء سلسلة من الأحلاف والقواعد العسكرية لتطويق الاتحاد السوفييتي ومنع انتشار نفوذه.", ex:"مثال: حلف الناتو، حلف جنوب شرق آسيا."},
+    {lv:"متوسط", term:"سياسة ملء الفراغ", def:"سياسة أمريكية استعمارية تبنّتها الولايات المتحدة لملء الفراغ السياسي بعد انسحاب القوى الاستعمارية التقليدية كفرنسا وبريطانيا.", ex:"مثال: مشروع إيزنهاور في الشرق الأوسط 1957."},
+    {lv:"متوسط", term:"حلف الشمال الأطلسي", def:"تكتل عسكري تأسس في 4 أبريل 1949 يضم دول المعسكر الغربي بزعامة الولايات المتحدة للدفاع المشترك ضد أي اعتداء.", ex:"مثال: الناتو NATO مقره بروكسل."},
+    {lv:"متوسط", term:"حلف وارسو", def:"الحلف الوحيد للمعسكر الشرقي، تأسس في 14 مايو 1955 يضم الاتحاد السوفييتي ودول أوروبا الشرقية لكسر الحصار الغربي.", ex:"مثال: مقابل الناتو في الطرف الآخر."},
+    {lv:"متوسط", term:"الكوميكون", def:"مجلس التعاون الاقتصادي المتبادل تأسس في 25 يناير 1949 لتنسيق التعاون الاقتصادي بين دول المعسكر الشرقي تحت إشراف الاتحاد السوفييتي.", ex:"مثال: المقابل الاقتصادي لمشروع مارشال."},
+    {lv:"متوسط", term:"الكومنفورم", def:"مكتب الإخبار الشيوعي لمواجهة المشاريع الأمريكية وجمع المعلومات عنها، أدى الخلاف حوله إلى انشقاق يوغوسلافيا.", ex:"مثال: تأسس 1947 لتنسيق الأحزاب الشيوعية."},
+    {lv:"متوسط", term:"البيريسترويكا والغلاسنوست", def:"كلمتان روسيتان تعني الأولى إعادة البناء والثانية الشفافية، وظّفهما غورباتشوف لإدخال إصلاحات ديمقراطية عجّلت بانهيار الاتحاد السوفييتي.", ex:"مثال: إصلاحات غورباتشوف 1985-1991."},
+    {lv:"متوسط", term:"مؤتمر مالطا", def:"مؤتمر قمة بين الرئيسين الأمريكي جورج بوش والسوفياتي غورباتشوف في ديسمبر 1989 تم فيه الاتفاق على إنهاء الحرب الباردة.", ex:"مثال: بداية نهاية القطبية الثنائية."},
+    {lv:"متوسط", term:"حق الفيتو", def:"حق منحته الدول الخمس الدائمة بمجلس الأمن لنفسها يمنحها صلاحية تعطيل أي قرار، مما أفقد هيئة الأمم المتحدة مصداقيتها.", ex:"مثال: الولايات المتحدة تستخدم الفيتو لحماية إسرائيل."},
+    {lv:"متوسط", term:"مجلس الأمن", def:"أهم أجهزة الأمم المتحدة يتكون من 5 دول دائمة وهي الولايات المتحدة وروسيا وبريطانيا وفرنسا والصين، و10 دول غير دائمة.", ex:"مثال: يتخذ قرارات ملزمة للحفاظ على السلم والأمن."},
+    {lv:"متوسط", term:"النظام الدولي الجديد", def:"مفهوم برز بعد لقاء مالطا 1989 وانهيار المعسكر الشيوعي، طرح أمريكي يقوم على توسيع العولمة والليبرالية وفرض الهيمنة الأمريكية.", ex:"مثال: ما بعد عام 1991 في ظل القطب الواحد."},
+    {lv:"متوسط", term:"التحرر الشامل", def:"دعم الاستقلال السياسي بالاستقلال الاقتصادي، حيث تشرف الدولة على ثرواتها وتتحكم فيها لتحقيق السيادة الكاملة.", ex:"مثال: تأميم المحروقات في الجزائر 1971."},
+    {lv:"متوسط", term:"الاستعمار المقنع", def:"أسلوب استعماري جديد يخفي التغلغل بأقنعة من الاتفاقيات السياسية والاقتصادية والثقافية والمساعدات الإنسانية.", ex:"مثال: الفرانكفونية والكومنولث."},
+    {lv:"متوسط", term:"التبعية", def:"علاقات غير متكافئة بين الدول الاستعمارية الكبرى ومستعمراتها السابقة في المجالات الاقتصادية والسياسية والثقافية.", ex:"مثال: الدول الأفريقية ومنظمة الفرانكفونية الفرنسية."},
+    {lv:"متوسط", term:"سياسة الإغراء", def:"إصلاحات ومشاريع أقرّتها فرنسا كمشروع قسنطينة لتسيير أوضاع الجزائر وتمزيق مجتمعها وكسب عملاء لها.", ex:"مثال: مشروع قسنطينة 1958 لإفشال الثورة."},
+    {lv:"متوسط", term:"سياسة القمع", def:"جملة القوانين والإجراءات التعسفية التي أقدمت عليها فرنسا ضد الشعب الجزائري من مجازر وإبادة وتهجير وتجهيل.", ex:"مثال: مجازر 8 مايو 1945، المحتشدات."},
+    {lv:"متوسط", term:"حركة فتح", def:"حركة تحرير فلسطين تأسست عام 1957 بالكويت على يد ياسر عرفات في إطار التحضير للكفاح المسلح لتحرير فلسطين.", ex:"مثال: أكبر فصائل منظمة التحرير الفلسطينية."},
+    {lv:"متقدم", term:"الدبلوماسية", def:"الجهود التي بذلتها الثورة الجزائرية بإنشاء جهاز دبلوماسي يتحرك بين عواصم الدول والمحافل الدولية لكسب الدعم السياسي.", ex:"مثال: حكومة المؤقتة GPRA ودورها الدبلوماسي."},
+    {lv:"متقدم", term:"مخطط شال وموريس", def:"إجراءات عسكرية شاملة تهدف للقضاء على الثورة الجزائرية من خلال تكثيف العمليات العسكرية وغلق الحدود التونسية والمغربية.", ex:"مثال: خطا كهرباء وحراسة وألغام على الحدود."},
+    {lv:"متقدم", term:"سلم الشجعان", def:"مناورة سياسية وحرب نفسية أطلقها الجنرال ديغول في 23 أكتوبر 1958 تقضي باستسلام الثوار وتسليم أسلحتهم مقابل ضمان حريتهم.", ex:"مثال: هدف إفراغ الثورة من محتواها وتشتيتها."},
+    {lv:"متقدم", term:"مشروع سوستال", def:"مشروع إصلاحي إداري واقتصادي واجتماعي للوالي العام جاك سوستال يهدف لدمج الجزائريين بفرنسا، رُدّ عليه بهجمات 20 أوت 1955.", ex:"مثال: فشل بسبب رفض المعمرين والشعب الجزائري."},
+    {lv:"متقدم", term:"المحتشدات", def:"مراكز مسيجة ومغلقة ومحروسة استُعملت لعزل الشعب عن الثورة الجزائرية، ضمّت قرابة 3 مليون جزائري.", ex:"مثال: إحدى أشد الوسائل القمعية الفرنسية."},
+    {lv:"متقدم", term:"القوة الثالثة", def:"طبقة برجوازية عميلة في المجتمع الجزائري دعمتها فرنسا كبديل عن جبهة التحرير الوطني لتغليط الرأي العام العالمي.", ex:"مثال: الاعتدال المزيف مقابل الثورة."},
+    {lv:"متقدم", term:"المناطق المحرمة", def:"مناطق جغرافية أخلتها فرنسا من السكان بالقوة تمهيداً لقنبلتها وحرقها لعزل الثوار وتضييق الخناق عليهم.", ex:"مثال: إجلاء قسري لمئات الآلاف من سكان الأرياف."},
+    {lv:"متقدم", term:"المكاتب العربية", def:"جهاز إداري خاص أقامته الإدارة الفرنسية يهتم بشؤون الجزائريين بهدف ضرب الثورة وتفكيك المجتمع.", ex:"مثال: نظام تجسس وتقرير على الثوار."},
+    {lv:"متقدم", term:"مشروع قسنطينة", def:"مشروع استعماري دعائي أعلنه الجنرال ديغول في 4 أكتوبر 1958 يتضمن بناء مساكن وتوزيع أراضٍ، هدفه الفعلي إفشال الثورة.", ex:"مثال: ظاهره إنمائي وباطنه لفصل الشعب عن الثورة."},
+    {lv:"متقدم", term:"الشرعية الدولية", def:"الالتزام بتنفيذ القرارات الصادرة عن الهيئات الدولية كالأمم المتحدة وأجهزتها، وإن كانت تخدم في الغالب مصالح القوى الكبرى.", ex:"مثال: قرارات مجلس الأمن الملزمة."},
+    {lv:"متقدم", term:"الكفاح المسلح", def:"حق أكدت عليه الجمعية العامة للأمم المتحدة في 14/12/1974 لتحرر الشعوب من الاحتلال واسترجاع سيادتها.", ex:"مثال: ثورة الجزائر، الثورة الفيتنامية."},
+    {lv:"متقدم", term:"الأحزاب الوطنية", def:"مجموع التنظيمات ذات الطابع السياسي ظهرت في الجزائر بعد الحرب العالمية الأولى إلى 1954، تتشكل في أربعة اتجاهات رئيسية.", ex:"مثال: حزب الشعب الجزائري، جمعية العلماء المسلمين."},
+    {lv:"متقدم", term:"التيار الثوري", def:"مجموعة الشباب المتحمس المؤمن بضرورة العمل المسلح والثورة وهم أفراد المنظمة الخاصة التي مهّدت لاندلاع الثورة.", ex:"مثال: مصطفى بن بولعيد، كريم بلقاسم، حسين آيت أحمد."},
+    {lv:"متقدم", term:"الوكالة الصهيونية", def:"منظمة صهيونية تعمل على تشجيع الهجرة اليهودية من مختلف أنحاء العالم إلى فلسطين والاستيطان بها.", ex:"مثال: أسسها وايزمان، مركزها القدس."},
+    {lv:"متقدم", term:"البيان", def:"وثيقة صادرة عن هيئة سياسية أو إدارية تتضمن الحقوق والمطالب الأساسية لجماعة أو شعب ما، كبيان نوفمبر 1954.", ex:"مثال: بيان أول نوفمبر 1954 أعلن الثورة الجزائرية."},
+  ],
+  repair: [
+    { q:"ما هو الخطأ في هذه المعلومة؟",
+      code:`أطلق الرئيس الأمريكي ترومان مشروع مارشال سنة 1947 لمساعدة دول أوروبا الشرقية على التعافي بعد الحرب.`,
+      opts:["الخطأ في السنة، المشروع كان سنة 1948","مشروع مارشال وُجِّه لأوروبا الغربية وليس الشرقية","لم يُطلق ترومان مشروع مارشال بل وزير خارجيته مارشال","الخطأ: هدفه كان إعادة بناء اليابان"],
+      correct:"مشروع مارشال وُجِّه لأوروبا الغربية وليس الشرقية",
+      explain:"مشروع مارشال (1947) وُجِّه لأوروبا الغربية لاحتواء المد الشيوعي وإعادة بناء اقتصادياتها. أما أوروبا الشرقية فقد رفضت الانضمام تحت ضغط الاتحاد السوفييتي وأنشأت الكوميكون كبديل."},
+    { q:"حدد الخطأ في هذه العبارة:",
+      code:`حلف وارسو تأسس سنة 1949 ليكون الرد العسكري للمعسكر الشرقي على حلف الناتو.`,
+      opts:["الخطأ في الهدف، وارسو للتعاون الاقتصادي","السنة خاطئة، تأسس سنة 1955","اسمه الصحيح حلف بغداد","وارسو تأسس قبل الناتو"],
+      correct:"السنة خاطئة، تأسس سنة 1955",
+      explain:"حلف وارسو تأسس في 14 مايو 1955 كرد على انضمام ألمانيا الغربية للناتو. أما حلف الناتو فقد تأسس في 4 أبريل 1949."},
+    { q:"أين الخطأ في هذا النص؟",
+      code:`اندلعت الثورة التحريرية الجزائرية في الفاتح من يناير 1954 وقادها جيش التحرير الوطني.`,
+      opts:["القيادة خاطئة، قادها الجيش الفرنسي","التاريخ خاطئ، اندلعت في الفاتح من نوفمبر 1954","الثورة لم تكن بالجزائر بل بتونس","الاسم خاطئ، اسمه جبهة التحرير"],
+      correct:"التاريخ خاطئ، اندلعت في الفاتح من نوفمبر 1954",
+      explain:"اندلعت الثورة التحريرية الجزائرية في الفاتح من نوفمبر 1954 — وهو يوم تاريخي يُعرف بـ'الليلة الحمراء'. نوفمبر وليس يناير."},
+    { q:"ما الخطأ في هذه المعلومة التاريخية؟",
+      code:`أُسست حركة عدم الانحياز في مؤتمر باندونغ عام 1955 بإندونيسيا.`,
+      opts:["باندونغ 1955 كان مؤتمر الدول الأفرو-آسيوية وليس عدم الانحياز الذي تأسس ببلغراد 1961","الاسم خاطئ، اسمها حركة الدول المحايدة","السنة خاطئة، 1950","إندونيسيا ليست عضوا في حركة عدم الانحياز"],
+      correct:"باندونغ 1955 كان مؤتمر الدول الأفرو-آسيوية وليس عدم الانحياز الذي تأسس ببلغراد 1961",
+      explain:"مؤتمر باندونغ 1955 كان مؤتمر الدول الأفرو-آسيوية الذي مهّد لحركة عدم الانحياز. أما التأسيس الرسمي لحركة عدم الانحياز فكان في مؤتمر بلغراد بيوغوسلافيا في سبتمبر 1961."},
+    { q:"حدد الخطأ:",
+      code:`وعد بلفور صدر في نوفمبر 1947 عن الحكومة البريطانية بإقامة دولة لليهود في فلسطين.`,
+      opts:["السنة خاطئة، صدر عام 1917","صدر عن الأمم المتحدة وليس بريطانيا","المقصود كان في الأردن وليس فلسطين","لا يوجد خطأ، المعلومة صحيحة"],
+      correct:"السنة خاطئة، صدر عام 1917",
+      explain:"وعد بلفور صدر في 2 نوفمبر 1917، أي إبان الحرب العالمية الأولى. سنة 1947 هي السنة التي أصدرت فيها الأمم المتحدة قرار التقسيم (181)."},
+    { q:"أين الخطأ في هذه الجملة؟",
+      code:`مبدأ ترومان صدر عام 1947 ويقضي بتقديم المساعدات لدول آسيا وأفريقيا لمواجهة الاستعمار.`,
+      opts:["مبدأ ترومان يهدف لمواجهة الشيوعية وليس الاستعمار، ووجّه لدول أوروبا كاليونان وتركيا","الخطأ في السنة، صدر 1949","مبدأ ترومان خاص بالشرق الأوسط فقط","لا يوجد خطأ"],
+      correct:"مبدأ ترومان يهدف لمواجهة الشيوعية وليس الاستعمار، ووجّه لدول أوروبا كاليونان وتركيا",
+      explain:"مبدأ ترومان (12 مارس 1947) هدف لتقديم مساعدات للأنظمة الديمقراطية التي تواجه الحركات الشيوعية، وخص اليونان وتركيا تحديداً. ليس له علاقة بمواجهة الاستعمار."},
+    { q:"ما الخطأ في هذه المعلومة؟",
+      code:`انهار الاتحاد السوفييتي رسمياً عام 1989 إثر مؤتمر مالطا.`,
+      opts:["الاتحاد السوفييتي انهار عام 1991 وليس 1989","مالطا لم يكن مؤتمراً بل معركة","انهيار الاتحاد السوفييتي لا علاقة له بمالطا","مؤتمر مالطا كان عام 1991"],
+      correct:"الاتحاد السوفييتي انهار عام 1991 وليس 1989",
+      explain:"مؤتمر مالطا في ديسمبر 1989 أعلن نهاية الحرب الباردة، لكن الانهيار الرسمي للاتحاد السوفييتي كان في 25 ديسمبر 1991 حين أعلن غورباتشوف استقالته."},
+    { q:"حدد الخطأ:",
+      code:`أُسست منظمة التحرير الفلسطينية سنة 1957 بالكويت على يد ياسر عرفات.`,
+      opts:["المنظمة تأسست بالقاهرة سنة 1964 وليس بالكويت 1957","الاسم خاطئ، مؤسسها أحمد الشقيري","لا خطأ في المعلومة","تأسست بالأردن وليس الكويت"],
+      correct:"المنظمة تأسست بالقاهرة سنة 1964 وليس بالكويت 1957",
+      explain:"منظمة التحرير الفلسطينية تأسست في 28 مايو 1964 بالقاهرة. أما ما تأسس بالكويت سنة 1957 فهو حركة فتح على يد ياسر عرفات."},
+    { q:"أين الخطأ؟",
+      code:`مؤتمر مالطا عُقد بين الرئيس الأمريكي ريغان والسوفياتي غورباتشوف لإنهاء الحرب الباردة.`,
+      opts:["الرئيس الأمريكي كان جورج بوش الأب وليس ريغان","المؤتمر لم يُنهِ الحرب الباردة","عُقد في موسكو وليس مالطا","غورباتشوف لم يكن الرئيس السوفييتي وقتها"],
+      correct:"الرئيس الأمريكي كان جورج بوش الأب وليس ريغان",
+      explain:"مؤتمر مالطا (3-4 ديسمبر 1989) جمع الرئيس الأمريكي جورج بوش الأب والسوفياتي ميخائيل غورباتشوف. أما ريغان فقد كان قبله."},
+    { q:"ما الخطأ في هذه العبارة؟",
+      code:`حلف الشمال الأطلسي NATO تأسس سنة 1949 ومقره باريس.`,
+      opts:["السنة خاطئة، تأسس 1950","مقره بروكسل وليس باريس","اسمه الصحيح حلف الشرق الأطلسي","الولايات المتحدة ليست عضواً فيه"],
+      correct:"مقره بروكسل وليس باريس",
+      explain:"حلف الناتو تأسس في 4 أبريل 1949 ومقره الأصلي كان في باريس، ثم انتقل إلى بروكسل عام 1967 بعد انسحاب فرنسا من القيادة العسكرية الموحدة."},
+  ],
+  build: [
+    { q:"ما هو السبب المباشر لاندلاع الحرب الباردة بين المعسكرين؟",
+      opts:["الخلاف حول تقسيم ألمانيا وأوروبا بعد الحرب العالمية الثانية","الخلاف الديني بين الإسلام والمسيحية","الصراع على البترول في الشرق الأوسط","وفاة روزفلت وتولي ترومان الرئاسة"],
+      correct:"الخلاف حول تقسيم ألمانيا وأوروبا بعد الحرب العالمية الثانية",
+      explain:"في مؤتمر يالطا وبوتسدام 1945 اختلف الحلفاء حول مستقبل أوروبا وألمانيا. أراد الاتحاد السوفييتي ضم أوروبا الشرقية إلى نفوذه بينما رفض الغرب ذلك، فاندلع الصراع الأيديولوجي والسياسي."},
+    { q:"ما النتيجة المباشرة لإطلاق الاتحاد السوفييتي أول قمر صناعي 'سبوتنيك' عام 1957؟",
+      opts:["توقف الحرب الباردة","انهيار حلف وارسو","تسارع سباق الفضاء والتسلح بين القوتين","انضمام الصين للمعسكر الغربي"],
+      correct:"تسارع سباق الفضاء والتسلح بين القوتين",
+      explain:"صدمت رحلة سبوتنيك الولايات المتحدة لأنها أثبتت قدرة الاتحاد السوفييتي على ضرب الأراضي الأمريكية بالصواريخ، فتسارع سباق الفضاء والتسلح النووي وأُسست ناسا عام 1958."},
+    { q:"ما السبب الرئيسي الذي أجبر فرنسا على الجلوس لطاولة المفاوضات مع الثورة الجزائرية؟",
+      opts:["ضغط الرأي العام الفرنسي الداخلي","الهزيمة العسكرية الفرنسية في الجزائر","تحقيق الثورة انتصارات عسكرية ودبلوماسية وإفشال المخططات الفرنسية","قرار الأمم المتحدة بالسيادة الجزائرية"],
+      correct:"تحقيق الثورة انتصارات عسكرية ودبلوماسية وإفشال المخططات الفرنسية",
+      explain:"لم تُهزم فرنسا عسكرياً بالمعنى الكلاسيكي، لكن الثورة أفشلت كل مخططاتها (سوستال، قسنطينة، سلم الشجعان)، وكسبت الدعم الدولي، وأنهكت فرنسا اقتصادياً وأخلاقياً حتى لجأت للتفاوض."},
+    { q:"ما النتيجة الرئيسية لانهيار الاتحاد السوفييتي عام 1991؟",
+      opts:["نشأة الحرب الباردة الثانية","ظهور نظام دولي أحادي القطب بقيادة الولايات المتحدة","تقسيم العالم إلى ثلاثة معسكرات","عودة الاستعمار التقليدي"],
+      correct:"ظهور نظام دولي أحادي القطب بقيادة الولايات المتحدة",
+      explain:"بزوال القطب السوفييتي انفردت الولايات المتحدة بقيادة العالم في ظل نظام أحادي القطب، وفرضت منطق العولمة والليبرالية، وبات مجلس الأمن يعكس إرادتها في أغلب الأحيان."},
+    { q:"ما السبب الرئيسي لتأسيس حركة عدم الانحياز عام 1961؟",
+      opts:["رغبة الدول النامية في تكوين حلف عسكري ثالث","رفض الدول حديثة الاستقلال الانضمام لأي معسكر والحفاظ على سيادتها","الرغبة في إنشاء منظمة اقتصادية بديلة للأمم المتحدة","الخلاف بين الصين والاتحاد السوفييتي"],
+      correct:"رفض الدول حديثة الاستقلال الانضمام لأي معسكر والحفاظ على سيادتها",
+      explain:"الدول التي نالت استقلالها حديثاً رأت أن الانضمام لأي معسكر يعني العودة لنوع من التبعية، فاختارت الحياد الإيجابي للحفاظ على سيادتها ومصالحها الوطنية."},
+    { q:"ما النتيجة المباشرة لوعد بلفور عام 1917 على الشعب الفلسطيني؟",
+      opts:["حصول فلسطين على الاستقلال الفوري","تدفق الهجرة اليهودية على فلسطين وبداية التهجير التدريجي","إقامة سلام دائم في المنطقة","منح فلسطين تحت الانتداب الفرنسي"],
+      correct:"تدفق الهجرة اليهودية على فلسطين وبداية التهجير التدريجي",
+      explain:"وعد بلفور أعطى الشرعية البريطانية للمشروع الصهيوني، فتضاعف عدد المهاجرين اليهود إلى فلسطين وبدأ تهجير الفلسطينيين تدريجياً من أراضيهم حتى توّج بنكبة 1948."},
+    { q:"ما السبب الذي أدى إلى فشل مشروع قسنطينة (1958) في تحقيق أهدافه الفرنسية؟",
+      opts:["قلة التمويل الفرنسي","رفض الشعب الجزائري الإغراءات لأن وعيه الوطني كان أقوى","معارضة المعمّرين الفرنسيين","تدخل الأمم المتحدة لوقفه"],
+      correct:"رفض الشعب الجزائري الإغراءات لأن وعيه الوطني كان أقوى",
+      explain:"رغم الإغراءات المادية (مساكن، أراضي، وظائف)، رفض الشعب الجزائري المشروع لأن وعيه الوطني وارتباطه بالثورة كانا أقوى من أي إغراء مادي، وهذا ما أفشل المخطط الفرنسي."},
+    { q:"ما النتيجة الرئيسية لتطبيق سياسة البيريسترويكا والغلاسنوست في الاتحاد السوفييتي؟",
+      opts:["تعزيز النظام الشيوعي وتجديده","انهيار الاتحاد السوفييتي وتفككه","تحويل الاتحاد السوفييتي إلى ديمقراطية ليبرالية ناجحة","انتصار الاتحاد السوفييتي في الحرب الباردة"],
+      correct:"انهيار الاتحاد السوفييتي وتفككه",
+      explain:"أطلقت الإصلاحات موجة من المطالبات الديمقراطية التي لم يستطع النظام السوفييتي احتواءها، فانفلتت الأوضاع وأفضت إلى استقلال الجمهوريات وانهيار الاتحاد عام 1991."},
+  ],
+  output: [
+    { q:"في أي سنة اندلعت الثورة التحريرية الجزائرية؟", answer:"1954", accept:["1954"], explain:"الفاتح من نوفمبر 1954 هو يوم اندلاع الثورة التحريرية الجزائرية."},
+    { q:"من هو صاحب مبدأ ملء الفراغ في الشرق الأوسط؟", answer:"إيزنهاور", accept:["إيزنهاور","Eisenhower"], explain:"مشروع إيزنهاور 1957 هدف لملء الفراغ الذي تركته فرنسا وبريطانيا في الشرق الأوسط."},
+    { q:"في أي مدينة تأسست منظمة التحرير الفلسطينية؟", answer:"القاهرة", accept:["القاهرة"], explain:"تأسست منظمة التحرير الفلسطينية في 28 مايو 1964 بالقاهرة."},
+    { q:"ما اسم الحلف العسكري للمعسكر الشرقي؟", answer:"حلف وارسو", accept:["حلف وارسو","وارسو"], explain:"تأسس حلف وارسو في 14 مايو 1955 كرد على الناتو، يضم الاتحاد السوفييتي ودول أوروبا الشرقية."},
+    { q:"في أي سنة انهار الاتحاد السوفييتي؟", answer:"1991", accept:["1991"], explain:"انهار الاتحاد السوفييتي رسمياً في 25 ديسمبر 1991 حين أعلن غورباتشوف استقالته."},
+    { q:"ما اسم الاتفاقية التي أنهت الحرب التحريرية الجزائرية؟", answer:"اتفاقيات إيفيان", accept:["اتفاقيات إيفيان","إيفيان"], explain:"اتفاقيات إيفيان أُبرمت في 18 مارس 1962 وأوقفت القتال وفتحت الطريق للاستقلال."},
+    { q:"من أعلن مفهوم الستار الحديدي؟", answer:"تشرشل", accept:["تشرشل","Churchill"], explain:"وينستون تشرشل هو من استخدم مصطلح الستار الحديدي في خطابه الشهير عام 1946."},
+    { q:"ما هو العام الذي أُعلن فيه استقلال الجزائر؟", answer:"1962", accept:["1962"], explain:"أُعلن الاستقلال الرسمي للجزائر في 5 يوليو 1962."},
+    { q:"في أي سنة تأسس حلف الناتو؟", answer:"1949", accept:["1949"], explain:"تأسس حلف الشمال الأطلسي في 4 أبريل 1949 بواشنطن."},
+    { q:"من قدّم مشروع مارشال؟", answer:"مارشال", accept:["مارشال","جورج مارشال","Marshall"], explain:"وزير الخارجية الأمريكي جورج مارشال قدّم المشروع في 5 يونيو 1947."},
+    { q:"في أي مدينة عُقد مؤتمر مالطا 1989؟", answer:"مالطا", accept:["مالطا","Malta"], explain:"مؤتمر مالطا عُقد في جزيرة مالطا بين بوش وغورباتشوف في ديسمبر 1989."},
+    { q:"في أي سنة أُصدر وعد بلفور؟", answer:"1917", accept:["1917"], explain:"وعد بلفور صدر في 2 نوفمبر 1917 إبان الحرب العالمية الأولى."},
+    { q:"ما السنة التي تأسست فيها حركة فتح؟", answer:"1957", accept:["1957"], explain:"تأسست حركة فتح سنة 1957 بالكويت على يد ياسر عرفات ورفاقه."},
+    { q:"كم دولة دائمة العضوية في مجلس الأمن؟", answer:"5", accept:["5","خمسة","خمس"], explain:"خمس دول دائمة العضوية: الولايات المتحدة، روسيا، بريطانيا، فرنسا، والصين."},
+    { q:"في أي سنة انطلقت انتفاضة الحجارة الأولى؟", answer:"1987", accept:["1987"], explain:"انتفاضة الحجارة الأولى انطلقت عام 1987 من الأراضي الفلسطينية المحتلة."},
+  ],
+  debug: [
+    { q:"أكمل التعريف: الحرب الباردة هي صراع ... بين المعسكرين استُعملت فيه مختلف الوسائل باستثناء المواجهة العسكرية المباشرة.",
+      broken:"عسكري مسلح", fixed:"أيديولوجي وحضاري ومصلحي", accept:["أيديولوجي وحضاري ومصلحي","أيديولوجي"],
+      explain:"الحرب الباردة كانت صراعاً أيديولوجياً وحضارياً ومصلحياً. لم تكن حرباً عسكرية مباشرة بين القوتين."},
+    { q:"صحّح هذه الجملة: مشروع مارشال وُجِّه لدول أفريقيا وآسيا لدعم استقلالها.",
+      broken:"لدول أفريقيا وآسيا لدعم استقلالها", fixed:"لدول أوروبا الغربية لإعادة بنائها الاقتصادي", accept:["لدول أوروبا الغربية لإعادة بنائها الاقتصادي","لأوروبا الغربية"],
+      explain:"مشروع مارشال (1947) وُجِّه حصرياً لدول أوروبا الغربية لإعادة بنائها الاقتصادي وصدّ الشيوعية."},
+    { q:"أكمل: حلف وارسو تأسس رداً على ...",
+      broken:"مبدأ ترومان", fixed:"انضمام ألمانيا الغربية إلى حلف الناتو", accept:["انضمام ألمانيا الغربية إلى حلف الناتو","الناتو"],
+      explain:"حلف وارسو تأسس في مايو 1955 رداً المباشراً على انضمام ألمانيا الغربية إلى حلف الناتو في ذلك الشهر."},
+    { q:"صحّح: مؤتمر عدم الانحياز الأول عُقد في باندونغ عام 1955.",
+      broken:"باندونغ عام 1955", fixed:"بلغراد عام 1961", accept:["بلغراد عام 1961","بلغراد 1961"],
+      explain:"مؤتمر باندونغ 1955 كان للدول الأفرو-آسيوية. مؤتمر عدم الانحياز الأول عُقد في بلغراد بيوغوسلافيا عام 1961."},
+    { q:"أكمل: تأسست منظمة التحرير الفلسطينية عام 1964 بزعامة ...",
+      broken:"جمال عبد الناصر", fixed:"أحمد الشقيري، ثم ياسر عرفات", accept:["أحمد الشقيري","الشقيري","ياسر عرفات","عرفات"],
+      explain:"أُسست المنظمة بزعامة أحمد الشقيري أول رئيس لها، ثم آلت القيادة لياسر عرفات وحركة فتح."},
+    { q:"صحّح: البيريسترويكا تعني الشفافية بالروسية.",
+      broken:"البيريسترويكا تعني الشفافية", fixed:"البيريسترويكا تعني إعادة البناء، أما الغلاسنوست فتعني الشفافية", accept:["إعادة البناء","البيريسترويكا تعني إعادة البناء"],
+      explain:"البيريسترويكا = إعادة البناء. الغلاسنوست = الشفافية. كلتاهما من إصلاحات غورباتشوف."},
+    { q:"أكمل: القطبية الثنائية نظام دولي يقوم على ... قطبين هما الولايات المتحدة والاتحاد السوفييتي.",
+      broken:"تعاون", fixed:"تنافس وتصارع بين", accept:["تنافس وتصارع","تنافس"],
+      explain:"القطبية الثنائية تعني التنافس والصراع بين قوتين عظميين تسعى كل منهما للهيمنة على العالم."},
+    { q:"صحّح: مشروع قسنطينة هو مشروع تنموي حقيقي أطلقته فرنسا لصالح الجزائريين.",
+      broken:"مشروع تنموي حقيقي لصالح الجزائريين", fixed:"مشروع استعماري دعائي هدفه إفشال الثورة وفصل الشعب عنها", accept:["مشروع استعماري دعائي","استعماري دعائي"],
+      explain:"مشروع قسنطينة ظاهره إنمائي وباطنه لإفشال الثورة الجزائرية وإقناع الشعب بالاندماج في فرنسا."},
+  ],
+};
+
+// ══════════════════════════════════════════
+// CONTENT — GEO
+// ══════════════════════════════════════════
+const geoContent = {
+  glossary: [
+    {lv:"مبتدئ", term:"العولمة", def:"عالمية السوق إنتاجاً واستهلاكاً عبر إزالة الحواجز أمام انتقال السلع والخدمات ورؤوس الأموال والمعلومات وأنماط العيش.", ex:"مثال: انتشار شركة ماكدونالدز وأبل في كل أنحاء العالم."},
+    {lv:"مبتدئ", term:"التنمية", def:"مجموع القرارات والإجراءات والمشاريع التي تهدف لتحقيق التطور الاقتصادي والرفاه الاجتماعي عبر الاستغلال الأمثل للإمكانات.", ex:"مثال: مشاريع بناء المدارس والمستشفيات والطرق."},
+    {lv:"مبتدئ", term:"التخلف", def:"ظاهرة تختص بها البلدان التي تعاني من ضعف النمو الاقتصادي وبطء التنمية البشرية والتركيز على إنتاج المواد الأولية.", ex:"مثال: كثير من دول أفريقيا جنوب الصحراء."},
+    {lv:"مبتدئ", term:"مؤشر التنمية البشرية", def:"مقياس تأليفي تتراوح قيمته بين 0 و1 يقيس درجة تقدم الدول، يتألف من أمل الحياة ونسبة التمدرس والناتج الداخلي الخام للفرد.", ex:"مثال: النرويج لديها أعلى مؤشر، النيجر لديها أدنى مؤشر."},
+    {lv:"مبتدئ", term:"الناتج الداخلي الخام", def:"قيمة ما تنتجه مختلف القطاعات الاقتصادية داخل البلد الواحد خلال سنة.", ex:"مثال: يُستعمل للمقارنة بين اقتصادات الدول."},
+    {lv:"مبتدئ", term:"عالم الشمال", def:"العالم المتطور الواقع في النصف الشمالي للأرض ويضم الدول الصناعية المكتفية والمصدرة للمواد الغذائية والصناعية.", ex:"مثال: أوروبا الغربية، أمريكا الشمالية، اليابان."},
+    {lv:"مبتدئ", term:"عالم الجنوب", def:"عالم مشكّل من دول حديثة الاستقلال واقعة في النصف الجنوبي للأرض، غنية بالموارد الطبيعية تعاني التخلف والتبعية.", ex:"مثال: معظم دول أفريقيا وآسيا وأمريكا اللاتينية."},
+    {lv:"مبتدئ", term:"التنمية المستدامة", def:"الاستغلال الأمثل للموارد الطبيعية والبشرية بشكل يلبي حاجيات الأجيال الحالية دون الإضرار بقدرة الأجيال القادمة.", ex:"مثال: استخدام الطاقة الشمسية، إعادة التدوير."},
+    {lv:"مبتدئ", term:"منظمة التجارة العالمية", def:"منظمة دولية تأسست سنة 1995 على أنقاض منظمة الغات، تعمل على تحرير التجارة العالمية وتسهيل تدفق السلع والخدمات.", ex:"مثال: تتولى فض النزاعات التجارية بين الدول الأعضاء."},
+    {lv:"مبتدئ", term:"صندوق النقد الدولي", def:"مؤسسة مالية دولية تأسست في ديسمبر 1945 مقرها واشنطن للعمل على تسيير النظام النقدي الدولي وتقديم الدعم للدول التي تواجه مشاكل مالية.", ex:"مثال: يقدم قروضاً مشروطة لدول في أزمات اقتصادية."},
+    {lv:"مبتدئ", term:"البنك العالمي", def:"مؤسسة دولية أُنشئت في 1946 تقدم المساعدات التقنية والقروض للدول وخاصة النامية لتمويل مشاريع التنمية.", ex:"مثال: تمويل مشاريع الطرق والكهرباء في الدول النامية."},
+    {lv:"مبتدئ", term:"الشركات المتعددة الجنسيات", def:"شركات ملكيتها وإدارتها تخضع لسيطرة جنسيات متعددة وتمارس نشاطها في بلاد أجنبية، تُعدّ من العوامل الأساسية في ظهور العولمة.", ex:"مثال: شركة أمازون، توتال، سامسونغ."},
+    {lv:"مبتدئ", term:"منظمة الأوبيك", def:"منظمة الدول المنتجة للنفط، تأسست في 1960 ببغداد بهدف حماية مصالح الأعضاء والوقوف في وجه الشركات الاحتكارية وتحقيق أسعار مناسبة.", ex:"مثال: الجزائر عضو فيها منذ 1969."},
+    {lv:"مبتدئ", term:"اقتصاد السوق", def:"نظام اقتصادي يقوم على قانون السوق (العرض والطلب) وعلى المبادرة الحرة والتنافس بين المؤسسات والشركات.", ex:"مثال: النظام الاقتصادي في الدول الرأسمالية الغربية."},
+    {lv:"مبتدئ", term:"التكتلات الاقتصادية", def:"معاهدات اقتصادية تهدف لتوحيد السياسات الاقتصادية بين الدول لتحقيق مصالحها والسيطرة على الأسواق.", ex:"مثال: الاتحاد الأوروبي، الآسيان، نافتا."},
+    {lv:"مبتدئ", term:"الخوصصة", def:"سياسة نقل ملكية المنشآت العامة أو إدارتها من القطاع العام إلى الخاص بهدف تقليص دور الحكومة ودعم القطاع الخاص.", ex:"مثال: بيع المؤسسات الحكومية للخواص في الجزائر بعد 1988."},
+    {lv:"مبتدئ", term:"التنمية البشرية", def:"مؤشر يقيس مستويات رفاهية الشعوب والتوقعات العمرية ومستويات الأمية ونصيب الفرد من الناتج المحلي الإجمالي.", ex:"مثال: برنامج الأمم المتحدة الإنمائي يصدره سنوياً."},
+    {lv:"مبتدئ", term:"الاستثمارات", def:"توظيف الأموال لشراء المعدات والآلات والعقارات لغرض الإنتاج، قد تكون مباشرة بالتمويلات الذاتية أو غير مباشرة تقوم بها الدولة.", ex:"مثال: إنشاء مصنع جديد أو فتح مشروع تجاري."},
+    {lv:"مبتدئ", term:"المديونية", def:"ظاهرة معاصرة تعرفها دول الجنوب تتمثل في تزايد حجم الديون والعجز عن تسديدها في المدة الزمنية المتفق عليها.", ex:"مثال: ديون دول أفريقيا لصندوق النقد الدولي والبنك العالمي."},
+    {lv:"مبتدئ", term:"البنية التحتية", def:"التجهيزات الضرورية لتنشيط الحركية الاقتصادية كالطرقات والسكك والموانئ والجسور والمدارس والجامعات والمستشفيات.", ex:"مثال: شبكة الطرق السريعة في الجزائر."},
+    {lv:"متوسط", term:"الأورومتوسطية", def:"مصطلح يقصد به التعاون بين دول ضفتي المتوسط الشمالية والجنوبية طبقاً لما جاء في إعلان مؤتمر برشلونة نوفمبر 1995.", ex:"مثال: شراكة الجزائر مع الاتحاد الأوروبي."},
+    {lv:"متوسط", term:"النيباد", def:"مبادرة الشراكة الجديدة لتنمية أفريقيا، تأسست في 2002 بمبادرة الجزائر ومصر والسنغال وجنوب أفريقيا ونيجيريا لتبادل الخبرات والتنمية.", ex:"مثال: خطة أفريقية لتحقيق التنمية المستدامة."},
+    {lv:"متوسط", term:"التنمية الشاملة", def:"التي تشمل التنمية الاقتصادية والبشرية والسياسية مع التعددية والانتخابات النزيهة واحترام الحريات الأساسية وحقوق الإنسان.", ex:"مثال: النموذج الإسكندنافي في الشمال الأوروبي."},
+    {lv:"متوسط", term:"التنمية المتوازنة", def:"تنمية تمس القطاعات الثلاث (الصناعة والزراعة والخدمات) وتمس كل جهات البلاد وتستفيد منها كل الفئات الاجتماعية.", ex:"مثال: تنمية تشمل الشمال والجنوب والشرق والغرب."},
+    {lv:"متوسط", term:"تنظيم الإقليم", def:"هيكلة للمظاهر الجغرافية والبشرية والاقتصادية بوضع خطة تهدف لتوفير الاحتياجات مع مراعاة الظروف والإمكانيات.", ex:"مثال: المخطط الوطني لتهيئة الإقليم وتنميته SNAT."},
+    {lv:"متوسط", term:"التنينات الأربعة", def:"الدول الأربع التي التحقت بركب التطور الصناعي منذ 1960: كوريا الجنوبية وهونغ كونغ وسنغافورة وتايوان.", ex:"مثال: طبّقت النموذج الياباني في الصناعات الدقيقة."},
+    {lv:"متوسط", term:"النمور", def:"الدول حديثة التصدير وهي تايلاند وماليزيا وإندونيسيا والفيليبين، تطورت بالاستثمارات اليابانية والصينية.", ex:"مثال: موجة التصنيع الثانية في جنوب شرق آسيا."},
+    {lv:"متوسط", term:"الآسيان", def:"منظمة سياسية واقتصادية 1967 تضم 10 دول من جنوب شرق آسيا، تحولت بعد الحرب الباردة إلى منظمة تبادل حر وتعاون على التنمية.", ex:"مثال: إندونيسيا، ماليزيا، تايلاند، فيتنام..."},
+    {lv:"متوسط", term:"القطب الاقتصادي", def:"مركز يمثل نقطة قوة ونشاط اقتصادي كثيف لتوفره على جميع الشروط (قاعدة، بنية تحتية، رؤوس أموال، تكنولوجيا).", ex:"مثال: الثالوث الاقتصادي: الولايات المتحدة، الاتحاد الأوروبي، اليابان."},
+    {lv:"متوسط", term:"الهيمنة والنفوذ", def:"عملية السيطرة والاستغلال التي تمارسها الدول المتقدمة على الدول المتخلفة، والاستحواذ على الأسواق والتحكم في الأسعار.", ex:"مثال: هيمنة الشركات الأمريكية على أسواق العالم."},
+    {lv:"متوسط", term:"الاستقطاب", def:"عملية جذب وإغراء للأفراد والاستثمارات والشركات نحو دولة أو منطقة بسبب الفوائد والخدمات والضمانات والحماية الممنوحة.", ex:"مثال: المناطق الاقتصادية الحرة في دبي والصين."},
+    {lv:"متوسط", term:"معاهدة روما", def:"معاهدة موقعة في 25 مارس 1957 من قبل فرنسا وإيطاليا وألمانيا الغربية وبلجيكا وهولندا ولوكسمبورغ تنص على إنشاء السوق الأوروبية المشتركة.", ex:"مثال: الأساس الذي قام عليه الاتحاد الأوروبي."},
+    {lv:"متوسط", term:"معاهدة ماستريخت", def:"الاتفاقية المؤسسة للاتحاد الأوروبي تم الاتفاق عليها بمدينة ماستريخت الهولندية في 10 ديسمبر 1991، دخلت حيز التنفيذ في 1 نوفمبر 1993.", ex:"مثال: أسست مواطنة أوروبية موحدة وعملة اليورو."},
+    {lv:"متوسط", term:"الثروة الخضراء", def:"شعار سياسة زراعية انتهجتها الهند بداية من 1966 تهدف إلى زيادة الإنتاجية وتحقيق الاكتفاء الغذائي وتطوير الأرياف.", ex:"مثال: أحدثت ثورة في الإنتاج الزراعي الهندي."},
+    {lv:"متوسط", term:"مجموعة الثمانية", def:"تضم فرنسا وألمانيا وإيطاليا وبريطانيا والولايات المتحدة وكندا واليابان وروسيا، تعقد اجتماعاتها سنوياً لبحث القضايا الاقتصادية والسياسية.", ex:"مثال: قرارات مجموعة الثمانية تؤثر على الاقتصاد العالمي."},
+    {lv:"متوسط", term:"الوزن الديمغرافي", def:"التعداد السكاني الكبير الذي يُعتبر عاملاً للقوة في اقتصاد منطقة إذا أُحسن الاستثمار فيه وتوظيفه في عملية الإنتاج والتنمية.", ex:"مثال: الصين والهند يستفيدان من وفرة اليد العاملة."},
+    {lv:"متقدم", term:"تبييض الأموال", def:"جريمة اقتصادية يتم فيها تحويل أموال مكتسبة بطرق غير شرعية إلى أموال شرعية عبر عمليات بنكية وتجارية.", ex:"مثال: شراء عقارات بأموال المخدرات لإخفاء مصدرها."},
+    {lv:"متقدم", term:"اتفاقية لومي", def:"اتفاقية وُقِّعت سنة 1975 بين الاتحاد الأوروبي ودول في أفريقيا ومنطقتي البحر الكاريبي والمحيط الهادي، تستفيد صادراتها من الإعفاء من الرسوم الجمركية.", ex:"مثال: تعزيز التعاون الاقتصادي بين أوروبا والجنوب."},
+    {lv:"متقدم", term:"الاحتكارات", def:"ممارسات مخالفة لقانون السوق يقوم بها رجال الصناعة والبنوك والشركات الكبرى للانفراد بسوق سلعة أو خدمة والسيطرة عليها.", ex:"مثال: شركات النفط الكبرى السبع 'أخوات النفط'."},
+    {lv:"متقدم", term:"الدورة الزراعية", def:"زراعة مجموعة محاصيل بتعاقب منظم على مدة سنوات بهدف الاحتفاظ بخصوبة التربة وتنويع الإيراد الزراعي.", ex:"مثال: تعاقب القمح والبقوليات والبور في الزراعة الأوروبية."},
+    {lv:"متقدم", term:"النطاقات", def:"تخصيص مساحة شاسعة لإنتاج محصول واحد، وهي ميزة للزراعة الأمريكية كنطاق الذرة والقمح والتبغ.", ex:"مثال: حزام القمح والذرة في الولايات المتحدة المنتصف."},
+    {lv:"متقدم", term:"مجمع المدن - ميغالوبوليس", def:"منطقة حضرية واسعة تتميز بتلاحم عمراني وتعدد مدن، استُخدم لأول مرة لوصف الساحل الشمالي الشرقي للولايات المتحدة.", ex:"مثال: المحور الحضري بوسطن-نيويورك-واشنطن."},
+    {lv:"متقدم", term:"المثلث الحيوي البرازيلي", def:"منطقة تمتد على شكل مثلث في جنوب شرق البرازيل بين مدن ريو دي جانيرو وساوباولو وبرازيليا تتميز بكثافة اقتصادية.", ex:"مثال: يضم معظم الصناعة والسكان في البرازيل."},
+    {lv:"متقدم", term:"الإصلاح الزراعي", def:"مجموعة الإجراءات التي تقوم بها السلطة لإلغاء احتكار الأراضي الزراعية وتنظيم العلاقة بين الملاك والمستأجرين.", ex:"مثال: الثورة الزراعية في الجزائر 1971."},
+    {lv:"متقدم", term:"المؤشر", def:"رقم إحصائي يمثل ظاهرة اجتماعية أو ديموغرافية أو اقتصادية خلال فترة زمنية محددة، وسيلة لتقييم الواقع وإصدار حكم.", ex:"مثال: مؤشر التنمية البشرية، الناتج الداخلي الخام."},
+    {lv:"متقدم", term:"الأسواق العالمية", def:"مناطق التبادل التجاري التي تعرف حركة كثيفة في الاستيراد والتصدير ومختلف الأنشطة التجارية.", ex:"مثال: بورصة نيويورك، لندن، طوكيو."},
+    {lv:"متقدم", term:"البورصة", def:"سوق للتعامل مع الأوراق المالية عن طريق الاكتتاب وإصدار الأسهم والسندات.", ex:"مثال: بورصة باريس، بورصة الجزائر."},
+    {lv:"متقدم", term:"الشراكة", def:"تعاون بين أطراف لها أهداف مشتركة يتأسس على اتفاقيات تحدد أهداف الشراكة ومجالاتها وتحفظ لكل طرف مصالحه.", ex:"مثال: اتفاقية الشراكة الأوروجزائرية 2002."},
+  ],
+  repair: [
+    { q:"حدد الخطأ في هذه المعلومة الجغرافية:",
+      code:`منظمة التجارة العالمية تأسست سنة 1947 خلفاً لاتفاقية الغات بهدف تحرير التجارة الدولية.`,
+      opts:["الخطأ في الهدف، هدفها حماية الصناعات المحلية","السنة خاطئة، تأسست سنة 1995","منظمة التجارة العالمية تأسست قبل الغات","اسمها الصحيح منظمة الأمم المتحدة للتجارة"],
+      correct:"السنة خاطئة، تأسست سنة 1995",
+      explain:"منظمة التجارة العالمية (WTO) تأسست في يناير 1995 على أنقاض اتفاقية الغات (1947). الغات هي السابقة وليس WTO."},
+    { q:"ما الخطأ في هذه العبارة؟",
+      code:`مؤشر التنمية البشرية يتراوح بين 0 و100 ويقيس الناتج الداخلي الخام فقط.`,
+      opts:["الخطأ في العناصر، يقيس 3 عناصر: الصحة والتعليم والدخل","المؤشر يتراوح بين 0 و1 وليس 0 و100","كلا الخطأين معاً: النطاق هو 0-1 ويقيس 3 عناصر","لا يوجد خطأ"],
+      correct:"كلا الخطأين معاً: النطاق هو 0-1 ويقيس 3 عناصر",
+      explain:"مؤشر التنمية البشرية يتراوح بين 0 و1 (وليس 0-100)، ويقيس ثلاثة عناصر: العمر المتوقع + التعليم + الدخل الفردي."},
+    { q:"أين الخطأ في هذا النص؟",
+      code:`الشركات المتعددة الجنسيات هي شركات تعمل في بلد واحد فقط لكن بجنسيات مختلفة.`,
+      opts:["الخطأ في التعريف، هي شركات تمتد نشاطاتها عبر عدة دول","الشركات المتعددة الجنسيات لا علاقة لها بالجنسيات","الاسم الصحيح هو الشركات الاحتكارية","لا يوجد خطأ"],
+      correct:"الخطأ في التعريف، هي شركات تمتد نشاطاتها عبر عدة دول",
+      explain:"الشركات المتعددة الجنسيات تمارس نشاطها في عدة دول مختلفة، وهذا هو جوهر مفهومها. وليست محصورة في بلد واحد."},
+    { q:"حدد الخطأ:",
+      code:`منظمة الأوبيك تأسست عام 1960 بهدف تحقيق الاكتفاء الغذائي في الدول النامية.`,
+      opts:["السنة خاطئة، تأسست 1970","الهدف خاطئ، هدفها الدفاع عن مصالح الدول المنتجة للنفط","الاسم خاطئ، اسمها منظمة العالم الثالث","لا يوجد خطأ"],
+      correct:"الهدف خاطئ، هدفها الدفاع عن مصالح الدول المنتجة للنفط",
+      explain:"منظمة الأوبيك (OPEC) تأسست سنة 1960 ببغداد بهدف حماية مصالح الدول المنتجة للنفط وضبط أسعاره، وليس الاكتفاء الغذائي."},
+    { q:"ما الخطأ في هذه الجملة؟",
+      code:`التنمية المستدامة تهدف لتلبية حاجيات الجيل الحالي فقط دون الاهتمام بالأجيال القادمة.`,
+      opts:["الخطأ في التعريف، هي التنمية التي تراعي حاجيات الأجيال الحالية والقادمة معاً","التنمية المستدامة لا علاقة لها بالبيئة","التعريف صحيح تماماً","التنمية المستدامة خاصة بالدول الغنية"],
+      correct:"الخطأ في التعريف، هي التنمية التي تراعي حاجيات الأجيال الحالية والقادمة معاً",
+      explain:"التنمية المستدامة تعني الاستغلال الأمثل للموارد بشكل يلبي حاجيات الأجيال الحالية دون الإضرار بقدرة الأجيال القادمة على تلبية احتياجاتها."},
+    { q:"أين الخطأ؟",
+      code:`معاهدة ماستريخت وُقِّعت سنة 1957 وأسست السوق الأوروبية المشتركة.`,
+      opts:["معاهدة 1957 هي معاهدة روما، أما ماستريخت فوُقِّعت عام 1991","الاسم خاطئ، يجب أن تكون معاهدة لشبونة","السنة صحيحة لكن المحتوى خاطئ","لا يوجد خطأ"],
+      correct:"معاهدة 1957 هي معاهدة روما، أما ماستريخت فوُقِّعت عام 1991",
+      explain:"معاهدة روما (1957) أسست السوق الأوروبية المشتركة. أما معاهدة ماستريخت (1991) فهي التي أسست الاتحاد الأوروبي رسمياً."},
+    { q:"ما الخطأ في هذه المعلومة؟",
+      code:`الخوصصة هي سياسة نقل المؤسسات الخاصة إلى القطاع العام لتعزيز دور الدولة في الاقتصاد.`,
+      opts:["الخوصصة هي العكس: نقل المؤسسات العامة إلى القطاع الخاص","الخوصصة خاصة بالقطاع الزراعي فقط","الخوصصة سياسة اشتراكية","لا يوجد خطأ"],
+      correct:"الخوصصة هي العكس: نقل المؤسسات العامة إلى القطاع الخاص",
+      explain:"الخوصصة (Privatisation) هي تحويل ملكية المؤسسات العامة أو إدارتها من الدولة إلى القطاع الخاص، وهو عكس ما ورد في الجملة."},
+    { q:"حدد الخطأ في هذه العبارة:",
+      code:`النيباد مبادرة أوروبية لتنمية أفريقيا تأسست سنة 2002 بمبادرة فرنسا وألمانيا وبريطانيا.`,
+      opts:["النيباد مبادرة أفريقية بمبادرة الجزائر ومصر والسنغال وجنوب أفريقيا ونيجيريا","السنة خاطئة، تأسست 1995","النيباد منظمة آسيوية","اسمها الصحيح نافتا"],
+      correct:"النيباد مبادرة أفريقية بمبادرة الجزائر ومصر والسنغال وجنوب أفريقيا ونيجيريا",
+      explain:"النيباد مبادرة أفريقية خالصة تأسست بمبادرة خمس دول أفريقية عام 2002، ليست أوروبية ولا مبادرة من فرنسا أو ألمانيا."},
+    { q:"أين الخطأ في هذا النص؟",
+      code:`التنينات الأربعة هي البرازيل والهند والصين وجنوب أفريقيا لكونها أكثر دول العالم نمواً.`,
+      opts:["التنينات الأربعة هي كوريا الجنوبية وهونغ كونغ وسنغافورة وتايوان","الاسم الصحيح هو النمور وليس التنينات","التنينات تضم 5 دول وليس 4","لا يوجد خطأ"],
+      correct:"التنينات الأربعة هي كوريا الجنوبية وهونغ كونغ وسنغافورة وتايوان",
+      explain:"التنينات الأربعة هي: كوريا الجنوبية وهونغ كونغ وسنغافورة وتايوان. أما البرازيل والهند والصين وجنوب أفريقيا فهي دول مجموعة BRICS."},
+    { q:"ما الخطأ في هذه العبارة؟",
+      code:`عالم الجنوب يتميز بالتطور الصناعي والاكتفاء الذاتي ويُصدِّر التكنولوجيا.`,
+      opts:["عالم الجنوب يعاني التخلف والتبعية ويُصدِّر المواد الأولية","عالم الجنوب يقع في النصف الشمالي","عالم الجنوب هو نفس عالم الشمال","لا يوجد خطأ"],
+      correct:"عالم الجنوب يعاني التخلف والتبعية ويُصدِّر المواد الأولية",
+      explain:"عالم الجنوب يتميز بالتخلف والتبعية وتصدير المواد الأولية الخام. عالم الشمال هو من يتميز بالتطور الصناعي والتكنولوجيا."},
+  ],
+  build: [
+    { q:"ما السبب الرئيسي لظاهرة التخلف في دول الجنوب؟",
+      opts:["غياب الموارد الطبيعية في هذه الدول","الاستعمار الذي نهب ثرواتها وأخّر تنميتها البشرية والاقتصادية","التفوق الذهني لشعوب الشمال","الموقع الجغرافي البعيد عن المحيطات"],
+      correct:"الاستعمار الذي نهب ثرواتها وأخّر تنميتها البشرية والاقتصادية",
+      explain:"الاستعمار ربط اقتصادات دول الجنوب بالمتروبول وجعلها تُصدّر المواد الخام وتستورد المنتجات الصناعية، مما أوجد تبعية هيكلية ما زالت آثارها قائمة حتى اليوم."},
+    { q:"ما النتيجة الرئيسية لسياسة العولمة على الدول النامية؟",
+      opts:["تحقيق التنمية المتوازنة في كل دول العالم","تعميق الفجوة بين الشمال والجنوب وزيادة التبعية","القضاء التام على ظاهرة الفقر","استقلال الدول النامية اقتصادياً"],
+      correct:"تعميق الفجوة بين الشمال والجنوب وزيادة التبعية",
+      explain:"العولمة فتحت الأسواق لصالح الدول المتقدمة التي تملك التكنولوجيا والرساميل، بينما وجدت الدول النامية نفسها تستورد أكثر مما تصدر وتتعمق في المديونية والتبعية."},
+    { q:"ما السبب الذي جعل التنينات الأربعة (كوريا الجنوبية، سنغافورة، تايوان، هونغ كونغ) تنجح في التنمية؟",
+      opts:["اكتشاف النفط في هذه الدول","استثمارها في التعليم والصناعة مع تطبيق النموذج الياباني","الدعم العسكري الأمريكي لها","كثرة مواردها الطبيعية"],
+      correct:"استثمارها في التعليم والصناعة مع تطبيق النموذج الياباني",
+      explain:"طبّقت هذه الدول سياسات تصنيع موجّه للتصدير، استثمرت في رأس المال البشري وتطوير الصناعات الدقيقة، مستلهمةً النموذج الياباني مع تكييفه مع خصوصياتها."},
+    { q:"ما النتيجة المترتبة على ارتفاع المديونية في الدول النامية؟",
+      opts:["تحقيق التنمية الاقتصادية السريعة","فقدان السيادة الاقتصادية والخضوع لشروط صندوق النقد الدولي","انتعاش الاقتصادات الوطنية","زيادة الاستثمارات الأجنبية المفيدة"],
+      correct:"فقدان السيادة الاقتصادية والخضوع لشروط صندوق النقد الدولي",
+      explain:"الدول المدينة مجبرة على قبول برامج التعديل الهيكلي التي يفرضها صندوق النقد الدولي (تقليص الإنفاق الاجتماعي، الخوصصة، رفع الدعم)، مما يُفقدها السيطرة على سياساتها الاقتصادية."},
+    { q:"لماذا تُعدّ التنمية المستدامة ضرورة وليست خياراً؟",
+      opts:["لأنها تحقق أرباحاً أكبر للشركات","لأن الموارد الطبيعية محدودة وتدهورها يهدد الأجيال القادمة","لأن الأمم المتحدة فرضتها قانونياً","لأنها تقلص من الإنتاج الصناعي"],
+      correct:"لأن الموارد الطبيعية محدودة وتدهورها يهدد الأجيال القادمة",
+      explain:"الاستغلال المفرط للموارد الطبيعية (تراجع الغابات، نضوب المياه، الاحترار العالمي) يهدد بكارثة بيئية تنعكس على قدرة الأجيال المستقبلية على تلبية احتياجاتها الأساسية."},
+    { q:"ما الذي دفع دول أوروبا الغربية إلى تأسيس الاتحاد الأوروبي؟",
+      opts:["الرغبة في السيطرة على أفريقيا من جديد","تجنب الحروب الداخلية ومواجهة القوتين الأمريكية والسوفييتية اقتصادياً","الحاجة إلى عملة موحدة فقط","الضغط الأمريكي عليها للاتحاد"],
+      correct:"تجنب الحروب الداخلية ومواجهة القوتين الأمريكية والسوفييتية اقتصادياً",
+      explain:"بعد دمار حربين عالميتين، أدركت أوروبا أن التكامل الاقتصادي يمنع الحروب الداخلية ويجعلها قوة اقتصادية قادرة على منافسة الولايات المتحدة والاتحاد السوفييتي."},
+    { q:"ما النتيجة الجغرافية لانتشار الشركات المتعددة الجنسيات في الدول النامية؟",
+      opts:["تطور صناعي متوازن في هذه الدول","تركّز الأنشطة الاقتصادية في مناطق محدودة وتهميش باقي الأقاليم","القضاء على البطالة في الدول المضيفة","نقل التكنولوجيا الكاملة للدول النامية"],
+      correct:"تركّز الأنشطة الاقتصادية في مناطق محدودة وتهميش باقي الأقاليم",
+      explain:"تستقر الشركات المتعددة الجنسيات في المناطق الساحلية والعواصم القريبة من الموانئ والبنية التحتية، مما يخلق تفاوتاً جغرافياً حاداً داخل الدول النامية."},
+    { q:"ما السبب الذي يجعل مؤشر التنمية البشرية أشمل من الناتج الداخلي الخام في قياس التقدم؟",
+      opts:["لأنه يُحسب بشكل أسهل","لأنه يضم أبعاداً إنسانية (الصحة، التعليم) إلى جانب البُعد الاقتصادي","لأن الأمم المتحدة أوصت باستخدامه","لأن الناتج الداخلي الخام لم يعد يُستخدم"],
+      correct:"لأنه يضم أبعاداً إنسانية (الصحة، التعليم) إلى جانب البُعد الاقتصادي",
+      explain:"الناتج الداخلي الخام يقيس الثروة فقط دون أن يعكس كيفية توزيعها أو مستوى الصحة والتعليم. دولة غنية بالنفط قد تملك ناتجاً مرتفعاً لكن مؤشر تنمية بشرية منخفضاً إذا لم يستفد السكان."},
+  ],
+  output: [
+    { q:"في أي سنة تأسست منظمة التجارة العالمية؟", answer:"1995", accept:["1995"], explain:"تأسست منظمة التجارة العالمية WTO في يناير 1995 على أنقاض اتفاقية الغات."},
+    { q:"ما هو المقياس الذي يتراوح بين 0 و1 لقياس تنمية الدول؟", answer:"مؤشر التنمية البشرية", accept:["مؤشر التنمية البشرية","التنمية البشرية","IDH"], explain:"مؤشر التنمية البشرية (IDH) يتراوح بين 0 و1 ويقيس الصحة والتعليم والدخل."},
+    { q:"في أي سنة تأسست منظمة الأوبيك؟", answer:"1960", accept:["1960"], explain:"تأسست منظمة الأوبيك في 10 سبتمبر 1960 ببغداد."},
+    { q:"ما اسم المعاهدة التي أسست السوق الأوروبية المشتركة؟", answer:"معاهدة روما", accept:["معاهدة روما","روما"], explain:"معاهدة روما وُقِّعت في 25 مارس 1957 وأسست السوق الأوروبية المشتركة."},
+    { q:"ما اسم المعاهدة التي أسست الاتحاد الأوروبي؟", answer:"معاهدة ماستريخت", accept:["معاهدة ماستريخت","ماستريخت"], explain:"معاهدة ماستريخت وُقِّعت في 1991 ودخلت حيز التنفيذ في 1 نوفمبر 1993."},
+    { q:"ما عدد عناصر مؤشر التنمية البشرية؟", answer:"3", accept:["3","ثلاثة","ثلاث"], explain:"مؤشر التنمية البشرية يتألف من ثلاثة عناصر: الصحة (أمل الحياة) + التعليم + الدخل."},
+    { q:"ما اسم المبادرة الأفريقية التأسست بمبادرة الجزائر عام 2002؟", answer:"النيباد", accept:["النيباد","NEPAD"], explain:"النيباد (NEPAD) مبادرة الشراكة الجديدة لتنمية أفريقيا تأسست 2002 بمبادرة خمس دول أفريقية."},
+    { q:"ما الاسم الذي يُطلق على الدول الأربع الآسيوية الصناعية (كوريا الجنوبية وهونغ كونغ وسنغافورة وتايوان)؟", answer:"التنينات الأربعة", accept:["التنينات الأربعة","التنينات"], explain:"التنينات الأربعة هي الدول التي طبّقت النموذج الياباني في الصناعات الدقيقة منذ 1960."},
+    { q:"في أي سنة تأسس البنك العالمي؟", answer:"1946", accept:["1946"], explain:"أُنشئ البنك العالمي في 25 يونيو 1946 لتمويل مشاريع التنمية في الدول النامية."},
+    { q:"ما معنى كلمة 'خوصصة'؟", answer:"تحويل المؤسسات العامة إلى القطاع الخاص", accept:["تحويل المؤسسات العامة إلى القطاع الخاص","نقل ملكية المؤسسات العامة للخواص","تخصيص"], explain:"الخوصصة = نقل ملكية المؤسسات من الدولة إلى القطاع الخاص."},
+    { q:"في أي مدينة تأسست منظمة الأوبيك؟", answer:"بغداد", accept:["بغداد"], explain:"تأسست منظمة الأوبيك في 10 سبتمبر 1960 في العاصمة العراقية بغداد."},
+    { q:"ما اسم اتفاقية 1975 بين الاتحاد الأوروبي ودول أفريقيا والكاريبي والمحيط الهادي؟", answer:"اتفاقية لومي", accept:["اتفاقية لومي","لومي"], explain:"اتفاقية لومي 1975 تمنح الدول الموقّعة إعفاءً جمركياً على صادراتها للاتحاد الأوروبي."},
+    { q:"كم عدد الدول في مجموعة الثمانية G8؟", answer:"8", accept:["8","ثمانية","ثماني"], explain:"مجموعة الثمانية تضم: الولايات المتحدة، كندا، بريطانيا، فرنسا، ألمانيا، إيطاليا، اليابان، روسيا."},
+    { q:"ما الاسم الذي يُطلق على دول تايلاند وماليزيا وإندونيسيا والفيليبين؟", answer:"النمور", accept:["النمور","النمور الآسيوية"], explain:"النمور هي الدول حديثة التصدير في جنوب شرق آسيا التي تطورت بالاستثمارات اليابانية والصينية."},
+    { q:"ما عدد الدول المؤسسة للاتحاد الأوروبي في معاهدة روما 1957؟", answer:"6", accept:["6","ست","ستة"], explain:"الدول الست المؤسسة: فرنسا، ألمانيا الغربية، إيطاليا، بلجيكا، هولندا، لوكسمبورغ."},
+  ],
+  debug: [
+    { q:"أكمل: منظمة التجارة العالمية خلفت اتفاقية ... وتأسست سنة 1995.",
+      broken:"الكوميكون", fixed:"الغات (GATT)", accept:["الغات","GATT","الغات (GATT)"],
+      explain:"منظمة التجارة العالمية (WTO) خلفت اتفاقية الغات (GATT) الموقّعة عام 1947."},
+    { q:"صحّح: مؤشر التنمية البشرية يقيس فقط الناتج الداخلي الخام للفرد.",
+      broken:"يقيس فقط الناتج الداخلي الخام للفرد", fixed:"يقيس ثلاثة عناصر: أمل الحياة ونسبة التمدرس والناتج الداخلي الخام للفرد", accept:["ثلاثة عناصر","أمل الحياة والتعليم والدخل"],
+      explain:"مؤشر التنمية البشرية تركيبي يجمع ثلاثة أبعاد: الصحة (أمل الحياة) + التعليم + الدخل."},
+    { q:"أكمل: الشركات المتعددة الجنسيات تمارس نشاطها في ... مختلفة.",
+      broken:"مصنع واحد فقط", fixed:"دول ومناطق جغرافية", accept:["دول","دول عدة","دول مختلفة"],
+      explain:"الشركات المتعددة الجنسيات تُعرَّف بأنها تمارس نشاطها في دول متعددة، وهذا ما يميزها."},
+    { q:"صحّح: التنمية المستدامة تهدف لتحقيق النمو الاقتصادي للجيل الحالي فقط.",
+      broken:"للجيل الحالي فقط", fixed:"للأجيال الحالية دون الإضرار بقدرة الأجيال القادمة", accept:["الأجيال الحالية والقادمة","الأجيال القادمة"],
+      explain:"التنمية المستدامة تلبي حاجيات الحاضر دون المساس بحق الأجيال القادمة في الموارد الطبيعية."},
+    { q:"أكمل: النيباد مبادرة ... لتنمية القارة الأفريقية.",
+      broken:"فرنسية", fixed:"أفريقية", accept:["أفريقية"],
+      explain:"النيباد مبادرة أفريقية خالصة تأسست بمبادرة الجزائر ومصر والسنغال وجنوب أفريقيا ونيجيريا."},
+    { q:"صحّح: الخوصصة هي نقل المؤسسات الخاصة إلى ملكية الدولة.",
+      broken:"نقل المؤسسات الخاصة إلى ملكية الدولة", fixed:"نقل المؤسسات العامة من الدولة إلى القطاع الخاص", accept:["نقل المؤسسات العامة إلى الخاص","من العام إلى الخاص"],
+      explain:"الخوصصة هي العملية العكسية: تحويل المؤسسات العامة للقطاع الخاص وليس العكس."},
+    { q:"أكمل: التكتلات الاقتصادية هي معاهدات تهدف لتوحيد ... بين الدول الأعضاء.",
+      broken:"الجيوش والقوات العسكرية", fixed:"السياسات الاقتصادية والتجارية", accept:["السياسات الاقتصادية","التعاون الاقتصادي"],
+      explain:"التكتلات الاقتصادية تهدف للتعاون الاقتصادي والتجاري وإلغاء الحواجز الجمركية بين الأعضاء."},
+    { q:"صحّح: منظمة الأوبيك تضم جميع دول العالم المنتجة للنفط.",
+      broken:"تضم جميع دول العالم المنتجة للنفط", fixed:"تضم دولاً مختارة من المنتجين الرئيسيين للنفط", accept:["دول مختارة","بعض الدول المنتجة"],
+      explain:"الأوبيك لا تضم كل الدول المنتجة للنفط. فروسيا والنرويج والولايات المتحدة مثلاً ليست أعضاء."},
+  ],
+};
+
+// ══════════════════════════════════════════
+// CONTENT MAP
+// ══════════════════════════════════════════
+const CONTENT = { histoire: histoireContent, geo: geoContent };
+
+// ══════════════════════════════════════════
+// RUNNERS
+// ══════════════════════════════════════════
+const GLOSSARY_SESSION = 20;
+
+// ── GLOSSARY ──
+function runGlossary(data){
+  document.getElementById('gameModeLabel').textContent = `${TOOL_NAMES[currentTool]} · المصطلحات`;
+  document.getElementById('gameTitle').textContent = `◈ ${window._glossaryLevel || 'الكل'}`;
+  const fullPool = CONTENT[currentTool].glossary;
+  const sessionDeck = freshShuffle([...data]).slice(0, GLOSSARY_SESSION);
+  const state = { deck: sessionDeck, toReview:[], idx:0, score:0, answered:false, round:1 };
+
+  function getWrongOpts(card, n){
+    return freshShuffle(fullPool.filter(c=>c.term!==card.term)).slice(0,n).map(c=>c.def);
+  }
+
+  function render(){
+    const deck = state.deck;
+    if(state.idx >= deck.length){
+      if(state.toReview.length > 0){
+        state.round++; state.deck = freshShuffle([...state.toReview]);
+        state.toReview=[]; state.idx=0; state.answered=false; render(); return;
+      }
+      showGlossaryResults(); return;
+    }
+    const card = deck[state.idx];
+    const progress = state.idx / deck.length * 100;
+    const lvColor = card.lv==='مبتدئ'?'var(--g1)':card.lv==='متوسط'?'var(--yellow)':'var(--red)';
+    const wrongDefs = getWrongOpts(card, 3);
+    const allOpts = freshShuffle([card.def, ...wrongDefs]);
+    const correctIdx = allOpts.indexOf(card.def);
+    updateScore(state.score, GLOSSARY_SESSION);
+
+    document.getElementById('gameContent').innerHTML = `
+      <div style="max-width:600px;margin:0 auto">
+        ${state.round>1?`<div class="fc-round-badge">🔁 الجولة ${state.round} — ${deck.length} مصطلح للمراجعة</div>`:''}
+        <div class="fc-progress">
+          <span class="fc-prog-label" style="color:var(--g1)">${state.score} ✓</span>
+          <div class="fc-prog-track"><div class="fc-prog-fill" style="width:${progress}%"></div></div>
+          <span class="fc-prog-label">${state.idx+1} / ${deck.length}</span>
+        </div>
+        <div class="card" style="margin-bottom:12px;text-align:center">
+          <div style="display:flex;gap:8px;margin-bottom:12px;justify-content:center">
+            <span style="font-size:10px;padding:2px 10px;border-radius:2px;background:rgba(255,255,255,0.05);color:var(--muted)">${card.cat||''}</span>
+            <span style="font-size:10px;padding:2px 10px;border-radius:2px;color:${lvColor};border:1px solid ${lvColor}">${card.lv}</span>
+          </div>
+          <div style="font-family:var(--font-display);font-size:clamp(20px,5vw,28px);font-weight:900;color:var(--tool);text-shadow:var(--glow);margin-bottom:8px">${card.term}</div>
+          <div style="font-size:12px;color:var(--muted)">اختر التعريف الصحيح</div>
+        </div>
+        <div class="opts" id="opts">
+          ${allOpts.map((opt,i)=>`
+            <button class="opt" onclick="window._glAns(${i})">
+              <span class="opt-k">${['أ','ب','ج','د'][i]}</span>
+              <span style="font-size:13px;line-height:1.6">${opt}</span>
+            </button>`).join('')}
+        </div>
+        <div class="fb" id="fb"></div>
+        <div class="actions"><button class="btn-primary" id="nbtn" onclick="window._glNext()">${state.idx===deck.length-1&&state.toReview.length===0?'عرض النتائج ←':'التالي ←'}</button></div>
+      </div>`;
+    state.answered = false;
+
+    window._glAns = (i) => {
+      if(state.answered) return; state.answered = true;
+      const opts = document.querySelectorAll('.opt');
+      const fb = document.getElementById('fb');
+      opts.forEach(b=>b.disabled=true);
+      if(i===correctIdx){
+        state.score++; opts[i].classList.add('correct');
+        fb.className='fb ok show';
+        fb.innerHTML=`✓ صحيح! ${card.ex?'<br>'+card.ex:''}`;
+        addXP(8);
+      } else {
+        opts[i].classList.add('wrong'); opts[correctIdx].classList.add('correct');
+        opts.forEach((b,j)=>{ if(j!==i&&j!==correctIdx) b.classList.add('dim-out'); });
+        fb.className='fb ko show';
+        fb.innerHTML=`✗ التعريف الصحيح: <strong style="color:var(--text)">${card.def}</strong>${card.ex?'<br>'+card.ex:''}`;
+        state.toReview.push(deck[state.idx]);
+      }
+      updateScore(state.score, GLOSSARY_SESSION);
+      document.getElementById('nbtn').classList.add('show');
+    };
+    window._glNext = () => { state.idx++; state.answered=false; render(); };
+  }
+
+  function showGlossaryResults(){
+    const pct = Math.round(state.score/GLOSSARY_SESSION*100);
+    const bonusXP = pct>=90?50:pct>=70?25:0;
+    if(bonusXP) addXP(bonusXP);
+    let label, msg;
+    if(pct>=90){label="إتقان تام 🎓";msg="ممتاز! أنت تعرف المصطلحات بشكل احترافي. انتقل الآن لأوضاع الإصلاح والترتيب."}
+    else if(pct>=70){label="مستوى جيد";msg="معظم المصطلحات محفوظة. بعض المصطلحات تحتاج مراجعة إضافية."}
+    else if(pct>=50){label="في تقدم";msg="الأساس موجود — أعد الجلسة لتثبيت المصطلحات التي أخطأت فيها."}
+    else{label="استمر في التدريب";msg="المصطلحات كثيرة في البداية. جلستان أو ثلاث كافية لحفظها جميعاً."}
+    document.getElementById('gameContent').innerHTML = `
+      <div class="results-card" style="max-width:600px;margin:0 auto">
+        <div class="res-label-top">${TOOL_NAMES[currentTool]} // المصطلحات // ${(window._glossaryLevel||'الكل')}</div>
+        <div class="res-score">${state.score}<span class="res-denom"> / ${GLOSSARY_SESSION}</span></div>
+        <div class="res-label">${label}</div>
+        <div class="res-msg">${msg}${bonusXP?`<br><strong style="color:var(--tool)">▲ +${bonusXP} نقطة خبرة إضافية!</strong>`:''}</div>
+        <div class="res-grid">
+          <div class="res-stat"><div class="res-val g">${state.score}</div><div class="res-name">صحيح</div></div>
+          <div class="res-stat"><div class="res-val b">${GLOSSARY_SESSION-state.score}</div><div class="res-name">خطأ</div></div>
+          <div class="res-stat"><div class="res-val y">${pct}%</div><div class="res-name">النتيجة</div></div>
+        </div>
+        <div class="res-actions">
+          <button class="btn-restart" onclick="startGlossary(window._glossaryLevel||'الكل')">▶ جلسة جديدة</button>
+          <button class="btn-restart" style="border-color:var(--tool);color:var(--tool)" onclick="goModeSelect()">◈ الأوضاع</button>
+          <button class="btn-restart" onclick="goToolSelect()">◄ المواد</button>
+        </div>
+      </div>`;
+  }
+  render();
+}
+
+// ── REPAIR ──
+function runRepair(data){
+  document.getElementById('gameModeLabel').textContent = `${TOOL_NAMES[currentTool]} · صحّح الخطأ`;
+  document.getElementById('gameTitle').textContent = '⚠ ابحث عن الخطأ';
+  const state = { data:freshShuffle(data), idx:0, score:0, answered:false, correctIdx:0 };
+  function render(){
+    updateScore(state.score, state.data.length);
+    if(state.idx >= state.data.length){ showResults('repair', state.score, state.data.length); return; }
+    const q = state.data[state.idx];
+    const correctText = q.correct;
+    const shuffled = freshShuffle(q.opts);
+    state.correctIdx = shuffled.indexOf(correctText);
+    state.answered = false;
+    const pct = state.idx / state.data.length * 100;
+    document.getElementById('gameContent').innerHTML = `
+      <div class="progress-row">
+        <span class="progress-label" style="color:var(--g1)">${state.score} ✓</span>
+        <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <span class="progress-label">${state.idx+1} / ${state.data.length}</span>
+      </div>
+      <div class="card">
+        <div class="card-q">${q.q}</div>
+        ${q.code?`<div class="code-block">${q.code}</div>`:''}
+        <div class="opts" id="opts">
+          ${shuffled.map((o,i)=>`<button class="opt" onclick="window._rpAns(${i})"><span class="opt-k">${['أ','ب','ج','د'][i]}</span><span>${o}</span></button>`).join('')}
+        </div>
+        <div class="fb" id="fb"></div>
+        <div class="actions"><button class="btn-primary" id="nbtn" onclick="window._rpNext()">${state.idx===state.data.length-1?'عرض النتائج ←':'السؤال التالي ←'}</button></div>
+      </div>`;
+    window._rpAns = (i) => {
+      if(state.answered) return; state.answered=true;
+      const opts=document.querySelectorAll('.opt'); const fb=document.getElementById('fb');
+      opts.forEach(b=>b.disabled=true);
+      if(i===state.correctIdx){ state.score++; opts[i].classList.add('correct'); fb.className='fb ok show'; fb.innerHTML='✓ '+q.explain; addXP(15); }
+      else { opts[i].classList.add('wrong'); opts[state.correctIdx].classList.add('correct'); opts.forEach((b,j)=>{ if(j!==i&&j!==state.correctIdx) b.classList.add('dim-out'); }); fb.className='fb ko show'; fb.innerHTML='✗ '+q.explain; }
+      document.getElementById('nbtn').classList.add('show'); updateScore(state.score,state.data.length);
+    };
+    window._rpNext = () => { state.idx++; render(); };
+  }
+  render();
+}
+
+// ── BUILD (CAUSES & CONSÉQUENCES) ──
+function runBuild(data){
+  document.getElementById('gameModeLabel').textContent = `${TOOL_NAMES[currentTool]} · الأسباب والنتائج`;
+  document.getElementById('gameTitle').textContent = '🔗 حلّل وربط';
+  const state = { data:freshShuffle(data), idx:0, score:0, answered:false, correctIdx:0 };
+  function render(){
+    updateScore(state.score, state.data.length);
+    if(state.idx >= state.data.length){ showResults('build', state.score, state.data.length); return; }
+    const q = state.data[state.idx];
+    const correctText = q.correct;
+    const shuffled = freshShuffle(q.opts);
+    state.correctIdx = shuffled.indexOf(correctText);
+    state.answered = false;
+    const pct = state.idx / state.data.length * 100;
+    document.getElementById('gameContent').innerHTML = `
+      <div class="progress-row">
+        <span class="progress-label" style="color:var(--g1)">${state.score} ✓</span>
+        <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <span class="progress-label">${state.idx+1} / ${state.data.length}</span>
+      </div>
+      <div class="card">
+        <div class="card-q">${q.q}</div>
+        <div class="opts" id="opts">
+          ${shuffled.map((o,i)=>`<button class="opt" onclick="window._bAns(${i})">
+            <span class="opt-k">${['أ','ب','ج','د'][i]}</span>
+            <span>${o}</span>
+          </button>`).join('')}
+        </div>
+        <div class="fb" id="fb"></div>
+        <div class="actions"><button class="btn-primary" id="nbtn" onclick="window._bNext()">${state.idx===state.data.length-1?'عرض النتائج ←':'السؤال التالي ←'}</button></div>
+      </div>`;
+    window._bAns = (i) => {
+      if(state.answered) return; state.answered=true;
+      const opts=document.querySelectorAll('.opt'); const fb=document.getElementById('fb');
+      opts.forEach(b=>b.disabled=true);
+      if(i===state.correctIdx){ state.score++; opts[i].classList.add('correct'); fb.className='fb ok show'; fb.innerHTML='✓ '+q.explain; addXP(15); }
+      else { opts[i].classList.add('wrong'); opts[state.correctIdx].classList.add('correct'); opts.forEach((b,j)=>{ if(j!==i&&j!==state.correctIdx) b.classList.add('dim-out'); }); fb.className='fb ko show'; fb.innerHTML='✗ '+q.explain; }
+      document.getElementById('nbtn').classList.add('show'); updateScore(state.score,state.data.length);
+    };
+    window._bNext = () => { state.idx++; render(); };
+  }
+  render();
+}
+
+// ── OUTPUT ──
+function runOutput(data){
+  document.getElementById('gameModeLabel').textContent = `${TOOL_NAMES[currentTool]} · اختبار سريع`;
+  document.getElementById('gameTitle').textContent = '▶ اختبر معلوماتك';
+  const pool = freshShuffle(data).slice(0,10);
+  const state = { data:pool, idx:0, score:0, timer:null, timeLeft:chronoTime };
+  function render(){
+    clearInterval(state.timer); updateScore(state.score,state.data.length);
+    if(state.idx>=state.data.length){ showResults('output',state.score,state.data.length); return; }
+    const q = state.data[state.idx];
+    state.timeLeft = chronoTime;
+    document.getElementById('gameContent').innerHTML = `
+      <div class="chrono-settings">
+        <div style="display:flex;gap:4px">
+          <button class="chrono-opt ${chronoTime===30?'active':''}" onclick="chronoTime=30">30 ث</button>
+          <button class="chrono-opt ${chronoTime===60?'active':''}" onclick="chronoTime=60">60 ث</button>
+          <button class="chrono-opt ${chronoTime===0?'active':''}" onclick="chronoTime=0">∞</button>
+        </div>
+        <span>الزمن:</span>
+      </div>
+      ${chronoTime>0?`<div class="chrono-wrap"><div class="chrono-track"><div class="chrono-fill" id="cf" style="width:100%"></div></div><div class="chrono-num" id="cn">${chronoTime}</div></div>`:''}
+      <div class="card">
+        <div class="card-q">${q.q}</div>
+        <div class="input-area">
+          <button class="btn-check" onclick="window._outCheck()">تأكيد</button>
+          <input class="text-input" id="ans" type="text" placeholder="اكتب إجابتك هنا..." autocomplete="off" onkeydown="if(event.key==='Enter') window._outCheck()">
+        </div>
+        <div class="fb" id="fb"></div>
+        <div class="actions"><button class="btn-primary" id="nbtn" onclick="window._outNext()">${state.idx===state.data.length-1?'عرض النتائج ←':'التالي ←'}</button></div>
+      </div>`;
+    document.getElementById('ans').focus();
+    if(chronoTime>0){
+      state.timer = setInterval(()=>{
+        state.timeLeft--;
+        const cf=document.getElementById('cf'), cn=document.getElementById('cn');
+        if(!cf){ clearInterval(state.timer); return; }
+        cf.style.width=(state.timeLeft/chronoTime*100)+'%';
+        cf.style.background=state.timeLeft<=5?'var(--red)':'var(--tool)';
+        cn.textContent=state.timeLeft; cn.style.color=state.timeLeft<=5?'var(--red)':'var(--text)';
+        if(state.timeLeft<=0){ clearInterval(state.timer); timeUp(); }
+      },1000);
+    }
+    function timeUp(){
+      const inp=document.getElementById('ans'); if(!inp) return;
+      inp.disabled=true; inp.classList.add('ko');
+      document.getElementById('fb').className='fb ko show';
+      document.getElementById('fb').innerHTML=`⏱ انتهى الوقت! الإجابة: <strong style="color:var(--text)">${q.answer}</strong>${q.explain?'<br>'+q.explain:''}`;
+      document.getElementById('nbtn').classList.add('show');
+    }
+    window._outCheck = () => {
+      clearInterval(state.timer);
+      const inp=document.getElementById('ans'), val=inp.value.trim();
+      const ok=q.accept.some(a=>a.toLowerCase()===val.toLowerCase()||val.includes(a)||a.includes(val));
+      const fb=document.getElementById('fb');
+      if(ok){ state.score++; inp.classList.add('ok'); fb.className='fb ok show'; fb.innerHTML=`✓ صحيح! ${q.explain?'<br>'+q.explain:''}`; addXP(state.timeLeft>=20?20:state.timeLeft>=10?12:8); }
+      else { inp.classList.add('ko'); fb.className='fb ko show'; fb.innerHTML=`✗ الإجابة الصحيحة: <strong style="color:var(--text)">${q.answer}</strong>${q.explain?'<br>'+q.explain:''}`; }
+      inp.disabled=true; document.getElementById('nbtn').classList.add('show');
+      updateScore(state.score,state.data.length);
+    };
+    window._outNext = () => { clearInterval(state.timer); state.idx++; render(); };
+  }
+  render();
+}
+
+// ── DEBUG ──
+function runDebug(data){
+  document.getElementById('gameModeLabel').textContent = `${TOOL_NAMES[currentTool]} · أكمل الجملة`;
+  document.getElementById('gameTitle').textContent = '✕ أكمل / صحّح';
+  const state = { data:freshShuffle(data), idx:0, score:0 };
+  function render(){
+    updateScore(state.score,state.data.length);
+    if(state.idx>=state.data.length){ showResults('debug',state.score,state.data.length); return; }
+    const q = state.data[state.idx];
+    const pct = state.idx / state.data.length * 100;
+    document.getElementById('gameContent').innerHTML = `
+      <div class="progress-row">
+        <span class="progress-label" style="color:var(--g1)">${state.score} ✓</span>
+        <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <span class="progress-label">${state.idx+1} / ${state.data.length}</span>
+      </div>
+      <div class="card">
+        <div class="card-q">${q.q}</div>
+        <div class="code-block" style="color:var(--red)">${q.broken}</div>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:10px;text-align:right">اكتب الكلمة أو العبارة الصحيحة:</p>
+        <div class="input-area">
+          <button class="btn-check" onclick="window._dbCheck()">تحقق</button>
+          <input class="text-input" id="ans" type="text" autocomplete="off" onkeydown="if(event.key==='Enter') window._dbCheck()">
+        </div>
+        <div class="fb" id="fb"></div>
+        <div class="actions"><button class="btn-primary" id="nbtn" onclick="window._dbNext()">${state.idx===state.data.length-1?'عرض النتائج ←':'التالي ←'}</button></div>
+      </div>`;
+    const inp = document.getElementById('ans');
+    inp.focus();
+    window._dbCheck = () => {
+      const val=inp.value.trim();
+      const ok=q.accept.some(a=>val===a||val.includes(a)||a.includes(val));
+      const fb=document.getElementById('fb');
+      if(ok){ state.score++; inp.classList.add('ok'); fb.className='fb ok show'; fb.innerHTML=`✓ صحيح! ${q.explain}`; addXP(18); }
+      else { inp.classList.add('ko'); fb.className='fb ko show'; fb.innerHTML=`✗ الإجابة الصحيحة: <strong style="color:var(--text)">${q.fixed}</strong><br>${q.explain}`; }
+      inp.disabled=true; document.getElementById('nbtn').classList.add('show');
+      updateScore(state.score,state.data.length);
+    };
+    window._dbNext = () => { state.idx++; render(); };
+  }
+  render();
+}
+
+// ── RESULTS ──
+function showResults(mode, score, total){
+  sessionActive = false;
+  const pct = Math.round(score/total*100);
+  let label, msg;
+  if(pct>=90){label="متميز";msg="أداء ممتاز! أنت مستعد لامتحان البكالوريا في هذا الوضع."}
+  else if(pct>=70){label="جيد جداً";msg="مستوى قوي. بعض النقاط تحتاج تثبيتاً إضافياً."}
+  else if(pct>=50){label="في تقدم";msg="الأساس موجود — راجع أخطاءك وأعد التدريب."}
+  else{label="تحتاج مزيداً من الدراسة";msg="لا تستسلم! راجع دروسك ثم عد للتدرب من جديد."}
+  const bonusXP = pct>=90?50:pct>=70?25:0;
+  if(bonusXP) addXP(bonusXP);
+  document.getElementById('gameContent').innerHTML = `
+    <div class="results-card">
+      <div class="res-label-top">${TOOL_NAMES[currentTool]} // النتيجة النهائية</div>
+      <div class="res-score">${score}<span class="res-denom"> / ${total}</span></div>
+      <div class="res-label">${label}</div>
+      <div class="res-msg">${msg}${bonusXP?`<br><strong style="color:var(--tool)">▲ +${bonusXP} نقطة خبرة إضافية!</strong>`:''}</div>
+      <div class="res-grid">
+        <div class="res-stat"><div class="res-val g">${score}</div><div class="res-name">صحيح</div></div>
+        <div class="res-stat"><div class="res-val b">${total-score}</div><div class="res-name">خطأ</div></div>
+        <div class="res-stat"><div class="res-val y">${pct}%</div><div class="res-name">النتيجة</div></div>
+      </div>
+      <div class="res-actions">
+        <button class="btn-restart" onclick="startMode('${mode}')">▶ إعادة</button>
+        <button class="btn-restart" style="border-color:var(--tool);color:var(--tool)" onclick="goModeSelect()">◈ الأوضاع</button>
+        <button class="btn-restart" onclick="goToolSelect()">◄ المواد</button>
+      </div>
+    </div>`;
+}
+
+const RUNNERS = { glossary:runGlossary, repair:runRepair, build:runBuild, output:runOutput, debug:runDebug };
+</script>
+</body>
+</html>
